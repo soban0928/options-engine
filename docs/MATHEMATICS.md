@@ -47,6 +47,8 @@ d₂ = d₁ − σ√T
 V  = φ [ S e^(−qT) N(φ d₁) − K e^(−rT) N(φ d₂) ]
 ```
 
+The code computes both around their midpoint, `d₁,₂ = ln(F/K)/w ± w/2` with `w = σ√T`, which is the same quantity with less rounding.
+
 Tail probabilities are computed as `N(−x)`, never `1 − N(x)`. At x = 9 the second form returns exactly 0 in double precision; the correct value is about 1.1 × 10⁻¹⁹.
 
 ## 4. Greeks
@@ -87,10 +89,12 @@ Example: a call with S = K = 100, r = 8%, q = 4%, T = 30 is worth 0 at t = 0, ab
 |---|---|---|
 | European call | `max(S e^(−qT) − K e^(−rT), 0)` | `S e^(−qT)` |
 | European put | `max(K e^(−rT) − S e^(−qT), 0)` | `K e^(−rT)` |
-| American call | larger of `max(S − K, 0)` and the European price | `S max(1, e^(−qT))` |
-| American put | larger of `max(K − S, 0)` and the European price | `K max(1, e^(−rT))` |
+| American call | American zero-volatility value above | `S max(1, e^(−qT))` |
+| American put | American zero-volatility value above | `K max(1, e^(−rT))` |
 
 The `max(1, ·)` factors matter only for negative q or r.
+
+**Why the American lower bound holds at any volatility.** The holder may commit to exercising at a fixed time t. By Jensen's inequality that is worth at least the payoff on the average path, which is the zero-volatility value for that t. The best such t gives the bound. An American price is also never below the European price.
 
 **Early exercise.** An American call has no early-exercise value when **q ≤ 0 and r ≥ 0**. The familiar statement "never exercise early without dividends" silently assumes r ≥ 0. With r = −1%, q = 0, S = K = 100, T = 1, σ = 20%, the American call is worth about 7.568 and the European 7.513. By symmetry, an American put has none when r ≤ 0 and q ≥ 0.
 

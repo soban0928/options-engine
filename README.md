@@ -2,7 +2,7 @@
 
 An educational Python engine that prices the same option three ways, by the Black–Scholes–Merton formula, a binomial tree and Monte Carlo simulation, and measures how accurate and how costly each method is.
 
-> **Status: specification approved, implementation starting.**
+> **Status: in development.** Black–Scholes–Merton prices and Greeks are implemented and tested. The rest of the list below is planned.
 
 ## Planned features
 

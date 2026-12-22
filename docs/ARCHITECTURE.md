@@ -29,7 +29,7 @@ options-engine/
 ├── docs/                      SPECIFICATION, MATHEMATICS, ARCHITECTURE, VALIDATION, MARKET_DATA
 ├── src/optengine/
 │   ├── inputs.py              Contract, Market, enums, validation
-│   ├── bounds.py              no-arbitrage bounds, parity gap, zero-volatility limits
+│   ├── bounds.py              discounting, zero-volatility limits, no-arbitrage bounds
 │   ├── black_scholes.py       price, greeks
 │   ├── binomial.py            CRR price, minimum valid N
 │   ├── monte_carlo.py         plain and antithetic estimators
