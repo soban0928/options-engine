@@ -6,7 +6,7 @@ See docs/MATHEMATICS.md sections 3 and 4.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from scipy.special import ndtr  # standard normal distribution function N(x)
 
@@ -17,6 +17,7 @@ from optengine.inputs import (
     InvalidInputError,
     Market,
     NumericalLimitError,
+    OptionKind,
     non_negative,
 )
 
@@ -141,3 +142,18 @@ def _d1_d2(contract: Contract, market: Market, total_volatility: float) -> tuple
     )
     centre = log_forward_moneyness / total_volatility
     return centre + 0.5 * total_volatility, centre - 0.5 * total_volatility
+
+
+def parity_gap(contract: Contract, market: Market, volatility: float) -> float:
+    """C - P - (S exp(-qT) - K exp(-rT)), which is zero apart from rounding.
+
+    ``contract`` supplies the strike and expiry; its kind does not matter.
+    """
+    call, put = (
+        price(replace(contract, kind=kind), market, volatility)
+        for kind in (OptionKind.CALL, OptionKind.PUT)
+    )
+    forward_value = market.spot * discount_factor(
+        market.dividend_yield, contract.expiry
+    ) - contract.strike * discount_factor(market.rate, contract.expiry)
+    return call - put - forward_value

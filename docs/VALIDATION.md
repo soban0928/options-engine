@@ -1,6 +1,6 @@
 # Validation plan
 
-**Status:** groups A to H and J and the experiments are implemented and pass. Section 6 says where the results are. Group I is planned. Figures described as "scratch" come from prototype calculations used to choose tolerances.
+**Status:** all groups and experiments are implemented and pass. Section 6 says where the results are. Figures described as "scratch" come from prototype calculations used to choose tolerances.
 
 ## 1. Principles
 
@@ -108,10 +108,22 @@ All tests use synthetic tables and make no network call; the suite blocks socket
 - The synthetic SPY chain has American prices, so the upward bias of the European approximation is measured, not assumed.
 
 ### I. API and dashboard (M5)
-- API results equal direct engine calls after unit conversion. Limits and error messages are tested.
-- No NaN or infinity in any response.
-- Scripts contain none of the forbidden mathematical calls and no external URLs.
-- A documented manual browser check at three widths, offline, with no console errors.
+
+**API** (`tests/test_api.py`)
+- Prices, errors, intervals, Greeks, scenarios and smiles equal direct engine calls after unit conversion.
+- Undefined values are `null` with a reason; engine warnings arrive word for word.
+- NaN, infinity, text, `null` and out-of-range values are refused by field name. Published limits are the enforced ones.
+- Malformed, oversized and badly formed CSV uploads are refused without a file path. Uploads create no file.
+- The engine does not import the API, and no API code refers to the yfinance adapter.
+- Scripts contain no exponentials, logarithms, roots, powers or outside addresses.
+
+**Dashboard** (`tests/test_browser.py`, real Chrome against a local server)
+- All seven views load at 1440, 1024, 768 and 390 px. The test fails on a console message, a failed or outside request, a blank chart, a page wider than the screen, cut-off text, or a stray `null` or `NaN`.
+- Displayed prices, errors, Greeks, volatilities and profit or loss match the API reply.
+- European methods are switched off for American options. Invalid inputs are marked and not sent.
+- Warnings, undefined Greeks, a refused tree, a stopped server, and good and bad CSV files are each shown correctly.
+
+Overlapping labels are not detected automatically. The screenshots were inspected by eye.
 
 ## 4. Experiments (M4)
 
@@ -155,5 +167,6 @@ Deliberate bugs are introduced one at a time in a scratch copy: a wrong sign, a 
 
 - **Tests:** 74 of 75 bugs so far were caught, one of them only after a missing test was added. The other did not change any result, because the check it removed was redundant; that check has been deleted from the code.
 - **Report:** all nine bugs tried made the report fail. Two of them passed at first, which led to two stricter checks. One of those then exposed a real fault in the implied-volatility warning (MATHEMATICS section 8), now fixed.
+- **API and dashboard:** 26 of 29 bugs were caught at first. Two misses were real gaps, now covered by tests. The third changes nothing, because the web framework also turns infinity into `null`.
 
 This is evidence that the checks are sensitive, not proof that no bug remains.

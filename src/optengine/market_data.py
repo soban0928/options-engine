@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, TextIO
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -218,7 +218,7 @@ class ChainProvider(Protocol):
 
 
 class CsvProvider:
-    """Reads a local file of quotes that the user is entitled to use.
+    """Reads a local file, or open text, of quotes that the user is entitled to use.
 
     ``as_of`` is the time the quotes apply to. A file cannot supply it reliably, so the
     caller must state it.
@@ -226,23 +226,25 @@ class CsvProvider:
 
     def __init__(
         self,
-        path: str | Path,
+        source: str | Path | TextIO,
         instrument: Instrument,
         spot: float,
         as_of: datetime,
         spot_time: datetime | None = None,
     ) -> None:
-        self._path = Path(path)
+        # Only the file name is ever shown, never its folder.
+        name = Path(source).name if isinstance(source, str | Path) else "supplied as text"
         try:
-            table = pd.read_csv(self._path, dtype={"contractSymbol": "string"})
+            table = pd.read_csv(source, dtype={"contractSymbol": "string"})
         except (OSError, ValueError) as error:  # pandas parsing errors are ValueErrors
-            raise MarketDataError(f"Could not read {self._path.name}: {error}") from error
+            detail = error.strerror if isinstance(error, OSError) else str(error).strip()
+            raise MarketDataError(f"Could not read CSV file {name}: {detail}") from error
         self._snapshot = ChainSnapshot(
             instrument=instrument,
             quotes=table,
             spot=spot,
             as_of=as_of,
-            source=f"CSV file {self._path.name}",
+            source=f"CSV file {name}",
             spot_time=spot_time,
         )
         self._expiry = parse_symbols(table["contractSymbol"])["expiry"]

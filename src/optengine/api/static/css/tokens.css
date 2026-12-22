@@ -1,0 +1,84 @@
+/* Design tokens. Surfaces, text, type and spacing match the volatility engine, so the two
+   projects read as one family. Colours in charts come only from the --c-* tokens. */
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-5.3.2/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-5.3.2/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-5.3.2/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+
+  --canvas: #0d1014;
+  --sidebar: #0f1317;
+  --panel: #15191f;
+  --raised: #1a1f26;
+  --border: #29313b;
+  --border-strong: #3a4450;
+
+  --text: #dce2ea;
+  --text-muted: #8f9aa8;
+  --faint: #4a5462; /* gridlines and dividers only, never text */
+
+  /* Controls, selection and focus. Never a data series. */
+  --accent: #5b9bd5;
+  --accent-strong: #7fb3e3;
+  --accent-bg: rgba(91, 155, 213, 0.16);
+
+  /* Status, always beside a text label. */
+  --ok: #4cbf8a;
+  --warn: #e0ad4f;
+  --fail: #ec7a7a;
+
+  /* Pricing methods. Checked for colour-blind separation on --panel. */
+  --c-bsm: #dce2ea;
+  --c-tree: #2f86e0;
+  --c-mc: #e8742a;
+  --c-anti: #2aa889;
+  --c-theory: #8f9aa8;
+  /* Option type. */
+  --c-call: #c98500;
+  --c-put: #9085e9;
+  /* Expiries, nearest first. */
+  --c-e1: #c98500;
+  --c-e2: #d55181;
+  --c-e3: #9085e9;
+  --c-e4: #199e70;
+  --c-e5: #d95926;
+  --c-e6: #3987e5;
+  /* Gains and losses. */
+  --c-gain: #3987e5;
+  --c-loss: #dd5f5a;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-label: 12px;
+  --fs-table: 13px;
+  --fs-body: 14px;
+  --fs-section: 15px;
+  --fs-page: 20px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+
+  --radius: 4px;
+  --sidebar-w: 212px;
+}

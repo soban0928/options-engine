@@ -2,7 +2,7 @@
 
 An educational Python engine that prices the same option three ways, by the Black–Scholes–Merton formula, a binomial tree and Monte Carlo simulation, and measures how accurate and how costly each method is.
 
-> **Status: in development.** The pricing engine, implied volatility, smiles, risk scenarios and validation report are implemented and tested. The API and the dashboard are planned.
+> **Status: in development.** The pricing engine, implied volatility, smiles, risk scenarios, validation report, local API and dashboard are implemented and tested.
 
 ## What works now
 
@@ -59,9 +59,13 @@ uv run optengine validate
 
 This reruns every accuracy, convergence, coverage and timing experiment and writes the [validation report](docs/validation/REPORT.md). It uses fixed seeds and lists unfavourable results first.
 
-## Planned
+## Dashboard
 
-- A local five-page dashboard; every calculation runs in Python
+```bash
+uv run optengine serve
+```
+
+Then open http://127.0.0.1:8000. Every calculation runs in Python.
 
 ## Documents
 

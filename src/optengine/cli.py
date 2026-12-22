@@ -1,4 +1,4 @@
-"""Command line: ``optengine smile`` prints smiles, ``optengine validate`` writes the report."""
+"""Command line: ``optengine serve``, ``optengine smile`` and ``optengine validate``."""
 
 from __future__ import annotations
 
@@ -28,6 +28,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"optengine {__version__}")
     commands = parser.add_subparsers(required=True)
 
+    serve = commands.add_parser("serve", help="start the local dashboard and API")
+    serve.add_argument("--host", default="127.0.0.1", help="default: this computer only")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.set_defaults(run=_serve)
+
     smile = commands.add_parser("smile", help="print implied volatility by strike and expiry")
     smile.add_argument("instrument", choices=[item.name for item in Instrument])
     smile.add_argument("--csv", help="local quotes file; without it, a synthetic chain is used")
@@ -45,6 +50,20 @@ def _parser() -> argparse.ArgumentParser:
     validate.add_argument("--output", type=Path, default=Path("docs/validation"))
     validate.set_defaults(run=_validate)
     return parser
+
+
+def _serve(options: argparse.Namespace) -> int:
+    import uvicorn
+
+    from optengine.api.app import LOCAL_HOSTS, create_app
+
+    local = options.host in LOCAL_HOSTS
+    if not local:
+        print("Warning: other computers may be able to reach this server.", file=sys.stderr)
+    print(f"Dashboard: http://{options.host}:{options.port}")
+    app = create_app() if local else create_app(("*",))
+    uvicorn.run(app, host=options.host, port=options.port, log_level="warning")
+    return 0
 
 
 def _smile(options: argparse.Namespace) -> int:

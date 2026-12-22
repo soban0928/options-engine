@@ -1,8 +1,8 @@
 # Specification
 
-**Status:** approved on 2026-12-22, including the market data additions made at approval.
+**Status:** approved on 2026-12-22, including the market data additions made at approval, and implemented.
 
-Related documents: [MATHEMATICS.md](MATHEMATICS.md) (formulas and conventions), [ARCHITECTURE.md](ARCHITECTURE.md) (modules, API, dashboard), [VALIDATION.md](VALIDATION.md) (tests and tolerances), [MARKET_DATA.md](MARKET_DATA.md) (option chains and smiles). Decision numbers (D1, D2, …) are listed in section 8.
+Related documents: [MATHEMATICS.md](MATHEMATICS.md) (formulas and conventions), [ARCHITECTURE.md](ARCHITECTURE.md) (modules and design), [API.md](API.md) (endpoints and limits), [VALIDATION.md](VALIDATION.md) (tests and tolerances), [MARKET_DATA.md](MARKET_DATA.md) (option chains and smiles). Decision numbers (D1, D2, …) are listed in section 8.
 
 ## 1. Purpose
 
@@ -75,7 +75,7 @@ A price is for one option on one unit of the underlying. Scenario results multip
 | 4. Implied volatility and risk | What volatility do prices imply, and what could a position lose? | Solver result and status; smiles by expiry (synthetic by default, SPY or SPX from a CSV file) with quote-quality counts and timestamps; spot and volatility grid; attribution with residual |
 | 5. Methodology | Why should I trust this? | Assumptions, equations, stored validation results, limitations, AI acknowledgement |
 
-Every page carries the label **"Hypothetical contract. Model output, not market data."** The smile section replaces it with the instrument, source, retrieval time and delay when it shows a user's own quotes.
+Every page carries the label **"Hypothetical contract. Model output, not market data."** The smile section replaces it with the source of the quotes, and shows the instrument and quote times beside the smile.
 
 ## 6. Quality requirements
 
