@@ -67,8 +67,8 @@ class Market:
 # Signatures only
 black_scholes.price(contract, market, volatility) -> float
 black_scholes.greeks(contract, market, volatility) -> Greeks
-binomial.price(contract, market, volatility, steps) -> float
-monte_carlo.price(contract, market, volatility, n, seed, antithetic=False, confidence=0.95) -> MonteCarloResult
+binomial.price(contract, market, volatility, steps=500) -> float
+monte_carlo.price(contract, market, volatility, *, seed, paths=100_000, antithetic=False, confidence=0.95) -> MonteCarloResult
 implied_vol.solve(contract, market, observed_price) -> ImpliedVolResult
 ```
 
@@ -76,9 +76,11 @@ implied_vol.solve(contract, market, observed_price) -> ImpliedVolResult
 
 **Why plain functions.** Three methods do not need a class hierarchy, a registry or a strategy pattern.
 
+**Why the seed is required.** A caller must choose it, so no result can be accidentally unrepeatable. `paths` counts payoff evaluations, so plain and antithetic runs with the same `paths` do equal work.
+
 **Why scalar pricing.** One option per call keeps the code close to the equations. NumPy is used where the arrays are large: across tree nodes and Monte Carlo draws. A scratch prototype priced 1,000 BSM options in about 0.5 ms with a loop, which is ample for curves and grids.
 
-**Errors.** `InvalidInputError(field, message)` covers bad values and `NumericalLimitError` covers invalid tree probabilities and overflow. Both derive from `ValueError`. An implied-volatility failure is an expected outcome, so it is a returned status, not an exception.
+**Errors.** `InvalidInputError(field, message)` covers bad values and `NumericalLimitError` covers invalid tree probabilities and overflow, and `UndefinedGreeksError` covers Greeks at expiry or zero volatility. All derive from `ValueError`. An implied-volatility failure is an expected outcome, so it is a returned status, not an exception.
 
 ## 4. Dependencies
 

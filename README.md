@@ -2,17 +2,50 @@
 
 An educational Python engine that prices the same option three ways, by the Black–Scholes–Merton formula, a binomial tree and Monte Carlo simulation, and measures how accurate and how costly each method is.
 
-> **Status: in development.** Black–Scholes–Merton prices and Greeks are implemented and tested. The rest of the list below is planned.
+> **Status: in development.** The three pricing methods and the Greeks are implemented and tested. Implied volatility, market data, risk scenarios, the API and the dashboard are planned.
 
-## Planned features
+## What works now
 
 - European prices and analytical Greeks, with a continuous dividend yield
-- European and American prices on a Cox–Ross–Rubinstein tree
-- European Monte Carlo prices with standard errors, confidence intervals and antithetic variates
+- European and American prices on a Cox–Ross–Rubinstein tree (500 steps by default)
+- European Monte Carlo prices (100,000 vectorised paths by default) with standard errors, confidence intervals and antithetic variates
+- Correct handling of expiry, zero volatility, negative rates and negative yields
+- Errors or warnings where a method stops being reliable, instead of a plausible wrong number
+
+```python
+from optengine import Contract, ExerciseStyle, Market, OptionKind
+from optengine import binomial, black_scholes, monte_carlo
+
+market = Market(spot=100, rate=0.05, dividend_yield=0.0)
+call = Contract(OptionKind.CALL, strike=100, expiry=1.0)  # years
+
+black_scholes.price(call, market, 0.20)  # 10.4506
+binomial.price(call, market, 0.20, steps=500)  # 10.4466
+monte_carlo.price(call, market, 0.20, seed=20261222, paths=100_000, antithetic=True)
+black_scholes.greeks(call, market, 0.20).to_reporting_units()
+
+put = Contract(OptionKind.PUT, 100, 1.0, ExerciseStyle.AMERICAN)
+binomial.price(put, market, 0.20)  # 6.0888, against 5.5735 for the European put
+```
+
+## Install and test
+
+Requires [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync --extra dev
+```
+
+```bash
+uv run pytest
+```
+
+## Planned
+
 - Implied volatility with explicit failure conditions
 - Optional SPY and SPX option chains through yfinance, with quote checks and volatility smiles by expiry
 - Hypothetical risk scenarios, with full revaluation compared against the Greek approximation
-- Convergence and cost comparisons against the closed formula
+- One-command convergence and cost comparisons
 - A local five-page dashboard; every calculation runs in Python
 
 ## Documents
@@ -32,4 +65,4 @@ Contracts and results are hypothetical model outputs unless labelled as download
 
 ## AI assistance
 
-This project is developed with substantial assistance from Anthropic's Claude, via Claude Code. So far Claude has drafted the specification, mathematical conventions, architecture and validation plan from the owner's brief, and run the scratch calculations behind the reference values. The owner set the scope and requirements, and reviews each milestone. This section will be updated to describe who did what as the project progresses.
+This project is developed with substantial assistance from Anthropic's Claude, via Claude Code. So far Claude has drafted the specification and documents from the owner's brief, and written the pricing code and tests. The owner set the scope and requirements, and reviews each milestone. This section will be updated to describe who did what as the project progresses.

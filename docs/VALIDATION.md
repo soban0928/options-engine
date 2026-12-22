@@ -1,6 +1,6 @@
 # Validation plan
 
-**Status:** approved plan. The reference values and measured errors below come from throwaway scratch calculations on 2026-12-22, used only to choose sound benchmarks and tolerances. M4 replaces the measured errors with engine results.
+**Status:** groups A to F are implemented and pass. Section 6 gives measured engine results. Groups G to J and the M4 experiments are planned. Figures described as "scratch" come from prototype calculations used to choose tolerances.
 
 ## 1. Principles
 
@@ -32,7 +32,7 @@
 | B4 call | 25.6223 | 23.5503 |
 | S = K = 50, T = 5/12, r = 10%, q = 0, σ = 40%, put | 4.2842 | 4.0760 |
 
-These come from the same algorithm as the engine, so they are regression values, not independent proof. Group E adds independent checks.
+These come from the same algorithm as the engine, so they are not independent proof. Section 6 compares the engine with a finite-difference solution, which is.
 
 ## 3. Test groups
 
@@ -63,7 +63,8 @@ Over a seeded grid of contracts, including negative rates and yields:
 - **European convergence:** on B1 to B6, `N × |error| ≤ 5` for representative N from 50 to 2,000, odd and even. The scratch maximum was 4.22 (B4, N = 123). The bound applies to these cases only.
 - **Order:** the fitted slope of log error against log N on B1, even N only, lies between −1.1 and −0.9.
 - **No test that error falls at every step.** It does not.
-- **Independent implementation:** a plain recursive tree written in the test agrees for N ≤ 10, European and American.
+- **Second implementation:** a plain recursive tree written in the test agrees for N ≤ 25, European and American.
+- **Independent algorithm:** `tests/finite_difference.py` solves the pricing equation on a grid with early exercise. It shares no code or method with the tree. Six American contracts agree within 0.5 cents at N = 2,000 and 1 cent at N = 500, including negative rates and yields.
 - **Hand calculation:** a two-step American put, with every node written out in the test.
 - **American properties:** value ≥ European tree value and ≥ immediate exercise; equal to European for a call with q = 0, r ≥ 0; strictly greater for the B1 put, the B4 call and the B6 call.
 - **American symmetry:** `Call(S, K, r, q) = Put(K, S, q, r)`, within 10⁻⁹ for S and K near 100. The scratch difference was below 10⁻¹².
@@ -73,10 +74,11 @@ Over a seeded grid of contracts, including negative rates and yields:
 - **Agreement:** `|estimate − BSM| ≤ 4 SE` for fixed seeds. A correct estimator exceeds this about once in 16,000 draws, and a fixed seed makes the outcome repeatable for given library versions.
 - **Drift check:** the discounted mean of S_T matches `S e^(−qT)` within 4 SE. This catches a missing −σ²/2.
 - **Coverage:** 2,000 independent 95% intervals with n = 10,000 cover the price between 93% and 97% of the time. The sampling error of the coverage is about 0.5 points; the scratch runs gave 95.3% (plain) and 94.6% (antithetic).
-- **Honest standard error:** the spread of 500 estimates matches the mean reported SE within 15%, for both methods.
+- **Honest standard error:** the spread of 1,000 estimates matches the mean reported SE within 10%, for both methods.
 - **Variance reduction:** a ratio above 1.5 on B1. No test claims a gain far out of the money.
 - **Reproducibility:** same seed, same result; different seed, different result. No stored random values.
 - **Rare payoffs:** S = 100, K = 200 raises the warning and returns no interval.
+- **Heavy tails:** at a total volatility of 3 the call warning appears, and coverage really is below 85%.
 
 ### G. Implied volatility (M3)
 - **Round trip:** σ recovered within 10⁻⁸ where vega ≥ 1.
@@ -135,3 +137,98 @@ One Monte Carlo run is a random path, so convergence is judged on root-mean-squa
 - That constant volatility, a continuous dividend yield or frictionless trading are realistic.
 - That American prices are exact: no closed formula exists, so confidence comes from convergence, symmetry and limiting cases.
 - That results are bit-identical on other machines or library versions.
+
+## 6. Measured results (M1 and M2)
+
+Measured on 2026-12-22 with Python 3.12.16, NumPy 2.5.5 and SciPy 1.18.1 on an Apple silicon laptop. Monte Carlo uses the seed 20261222. M4 will regenerate these tables with one command.
+
+### Prices: 500-step tree and 100,000-path Monte Carlo
+
+| Case | BSM | Tree, N = 500 | Tree error | Monte Carlo, plain ± SE | Antithetic ± SE |
+|---|---|---|---|---|---|
+| B1 call | 10.450584 | 10.446585 | −0.003998 | 10.3663 ± 0.0463 | 10.4060 ± 0.0326 |
+| B1 put | 5.573526 | 5.569528 | −0.003998 | 5.6108 ± 0.0274 | 5.5486 ± 0.0209 |
+| B2 call | 4.759422 | 4.759342 | −0.000080 | 4.7298 ± 0.0156 | 4.7485 ± 0.0077 |
+| B2 put | 0.808599 | 0.808519 | −0.000080 | 0.8146 ± 0.0058 | 0.8018 ± 0.0051 |
+| B3 call | 7.049873 | 7.053959 | +0.004086 | 6.9740 ± 0.0410 | 7.0034 ± 0.0345 |
+| B3 put | 10.435460 | 10.439546 | +0.004086 | 10.4899 ± 0.0385 | 10.4117 ± 0.0208 |
+| B4 call | 23.550338 | 23.544165 | −0.006173 | 23.3254 ± 0.1214 | 23.4042 ± 0.0960 |
+| B4 put | 10.199457 | 10.193284 | −0.006173 | 10.2624 ± 0.0455 | 10.1627 ± 0.0319 |
+| B5 call | 0.000574 | 0.000555 | −0.000019 | 0.00047 ± 0.00014 (warned: 23 positive payoffs) | 0.00039 ± 0.00015 |
+| B5 put | 29.675980 | 29.675961 | −0.000019 | 29.7201 ± 0.0237 | 29.6785 ± 0.0017 |
+| B6 call | 7.513058 | 7.509052 | −0.004007 | 7.4385 ± 0.0403 | 7.4686 ± 0.0326 |
+| B6 put | 8.518075 | 8.514068 | −0.004007 | 8.5652 ± 0.0341 | 8.4933 ± 0.0208 |
+
+- BSM differs from the 50-digit reference by at most 5 × 10⁻¹³, which is the rounding of the printed reference.
+- Every Monte Carlo price is within 1.9 standard errors. All rows reuse the same draws, so their errors move together: this seed happens to give low spots. It was fixed in the specification before any run and has not been changed.
+
+### Greeks
+
+B1 and B3 raw values. The last row is the largest difference from central finite differences over all six cases, calls and puts.
+
+| | Delta | Gamma | Vega | Theta | Rho |
+|---|---|---|---|---|---|
+| B1 call | 0.636831 | 0.018762 | 37.524035 | −6.414028 | 53.232482 |
+| B1 put | −0.363169 | 0.018762 | 37.524035 | −1.657880 | −41.890461 |
+| B3 call | 0.473771 | 0.018131 | 33.996154 | −6.331573 | 30.245417 |
+| B3 put | −0.511341 | 0.018131 | 33.996154 | −4.225925 | −46.177169 |
+| Largest difference | 2 × 10⁻⁸ | 4 × 10⁻⁸ | 5 × 10⁻⁷ | 1 × 10⁻⁸ | 2 × 10⁻⁶ |
+
+### European tree convergence, B1 call
+
+| N | Error | N × error | | N | Error | N × error |
+|---|---|---|---|---|---|---|
+| 50 | −0.039892 | −1.99 | | 51 | +0.034435 | +1.76 |
+| 100 | −0.019972 | −2.00 | | 101 | +0.017371 | +1.75 |
+| 500 | −0.003998 | −2.00 | | 501 | +0.003499 | +1.75 |
+| 1,000 | −0.001999 | −2.00 | | 1,001 | +0.001751 | +1.75 |
+| 2,000 | −0.001000 | −2.00 | | 2,001 | +0.000876 | +1.75 |
+
+The fitted order over N = 50 to 1,600 is −0.999 for even N and −1.001 for odd N. The largest `N × |error|` over all six cases at the tested N is 4.22 (B4, N = 123).
+
+### American prices against an independent method
+
+| Contract | European | Tree, N = 500 | Tree, N = 2,000 | Finite differences |
+|---|---|---|---|---|
+| B1 put | 5.5735 | 6.0888 | 6.0900 | 6.0893 |
+| B3 put | 10.4355 | 10.6804 | 10.6758 | 10.6753 |
+| B4 call | 23.5503 | 25.6200 | 25.6220 | 25.6200 |
+| B6 call, r = −1%, no dividend | 7.5131 | 7.5657 | 7.5678 | 7.5679 |
+| Put, K = 110, T = 2, r = −2%, q = −5%, σ = 25% | 17.8499 | 18.2270 | 18.2294 | 18.2285 |
+| Put, S = K = 50, T = 5/12, r = 10%, σ = 40% | 4.0760 | 4.2830 | 4.2839 | 4.2836 |
+
+The finite-difference values carry their own grid error of up to about 0.2 cents.
+
+### Monte Carlo uncertainty, B1 call
+
+| Paths | RMS error, plain | RMS error, antithetic |
+|---|---|---|
+| 1,000 | 0.453 | 0.338 |
+| 4,000 | 0.237 | 0.149 |
+| 16,000 | 0.116 | 0.081 |
+| 64,000 | 0.059 | 0.042 |
+| 100,000 | 0.046 | 0.035 |
+
+Each figure uses 200 seeds, so it carries about 5% sampling error. Coverage of nominal 95% intervals over 2,000 seeds at 10,000 paths: 94.8% plain, 94.3% antithetic (sampling error about 0.5 points).
+
+Variance ratio at equal payoff evaluations, call with S = 100, T = 1, r = 5%, σ = 20%:
+
+| Strike | 60 | 80 | 100 | 120 | 150 |
+|---|---|---|---|---|---|
+| Plain / antithetic | 24.1 | 8.7 | 2.0 | 1.2 | 1.0 |
+
+### Run time
+
+Median of 15 repeats after a warm-up, with nothing else running from this project.
+
+| Calculation | Time |
+|---|---|
+| BSM price | 0.0015 ms |
+| Tree, 500 steps, European / American | 0.78 / 1.00 ms |
+| Monte Carlo, 100,000 paths, plain / antithetic | 1.11 / 0.90 ms |
+
+For this contract the 500-step tree takes about as long as 100,000 paths and is roughly ten times more accurate. The formula is faster and more accurate than both.
+
+### Do the tests detect mistakes?
+
+36 deliberate bugs were introduced one at a time in a scratch copy: a wrong sign, a dropped dividend yield, no exercise check at the root, a standard error that ignores pairing, and similar. The tests caught all 36. This is evidence that the tests are sensitive, not proof that no bug remains.

@@ -18,6 +18,7 @@ classifiers = [
 ]
 # Dependencies are added milestone by milestone, only when first needed.
 dependencies = [
+    "numpy>=1.26",
     "scipy>=1.13",
 ]
 

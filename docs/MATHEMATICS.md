@@ -132,7 +132,7 @@ Low volatility with a large carry breaks this. For σ = 1%, r = 10%, q = 0, T = 
 
 **Overflow.** The highest terminal spot is `S e^(σ√(TN))`. With σ = 5, T = 30 and N = 5,000 the exponent is about 1,936, beyond the double-precision limit near 709. The engine refuses when `ln(S) + σ√(TN) > 700`.
 
-**Zero volatility** makes u = d, so p is undefined. The tree function returns the closed limits of section 5.
+**Zero volatility** makes u = d, so p is undefined. The tree function returns the closed limits of section 5. At very low but positive volatility, an American tree can exercise only at its own time steps, so it can fall slightly below the exact lower bound; the gap closes as N grows.
 
 **Convergence.** The European error is of order 1/N but not smooth: it oscillates with N because the strike moves relative to the terminal nodes. At the money with S = K = 100, T = 1, r = 5%, σ = 20%, the error is about −2.0/N for even N and +1.75/N for odd N. A fitted order therefore uses even and odd N separately, or an error envelope.
 
@@ -157,7 +157,13 @@ variance ratio (plain / antithetic, equal n) = 1/(1 + ρ),   ρ = corr(X(Z), X(�
 - For calls and puts the payoff is monotone in Z, so ρ ≤ 0 and antithetic variates cannot increase variance at equal n. The gain varies greatly: about 24 times deep in the money, 2 times at the money, and none far out of the money.
 - Comparisons always use **equal payoff evaluations n**, so antithetic sampling gets no hidden extra work.
 
-**Rare payoffs.** With S = 100, K = 200, T = 0.25 and σ = 20%, the true price is about 5 × 10⁻¹², but 100,000 paths all pay zero. The naive result is 0 with a zero-width interval, which looks perfect and is meaningless. The engine warns when fewer than 100 payoffs are positive. If all sampled payoffs are identical while σ > 0 and T > 0, it returns no interval.
+**Rare payoffs.** With S = 100, K = 200, T = 0.25 and σ = 20%, the true price is about 5 × 10⁻¹², but 100,000 paths all pay zero. The naive result is 0 with a zero-width interval, which looks perfect and is meaningless. The engine warns when fewer than 100 payoffs are positive. If all sampled payoffs are identical while σ > 0 and T > 0, it returns no standard error and no interval.
+
+**Very high total volatility.** A call payoff is unbounded, and its variance comes mainly from draws near `Z = 2w`, where `w = σ√T`. If the sample rarely reaches that far, the standard error itself is too small. The engine warns for calls when fewer than 100 draws are expected beyond 2w. In a test with w = 3 and 10,000 paths, fewer than 85% of nominal 95% intervals contained the price. Puts are bounded and unaffected.
+
+**Overflow.** The variance squares the payoffs, so the engine refuses payoffs above 10¹⁴⁰.
+
+**Certain outcomes.** At T = 0 or σ = 0 the exact value is returned with zero error and zero paths, and the result says so.
 
 **Reproducibility.** The generator is NumPy's `Generator(PCG64)` with an explicit seed, returned in every result. The same seed, inputs and library versions give the same numbers. NumPy does not promise identical streams across versions, and Python 3.11 and 3.12 currently resolve to different NumPy releases (2.4.6 and 2.5.5).
 
