@@ -1,183 +1,206 @@
-# Review handoff: Milestones 3 and 4
+# Final review handoff: Milestones 0 to 6
 
 - **Date:** 2026-12-22
-- **State:** M3 and M4 complete, **stopped for review**. M5 has not started.
+- **State:** all milestones complete, **stopped for the final independent review**.
 - **Repository:** local only, branch `main`, no remote. Nothing has been published.
+
+## 1. Commits
 
 | Commit | Contents |
 |---|---|
-| `55b544a` | M3: implied volatility, option chains, smiles and risk scenarios |
-| `0119276` | A fix to an M3 warning, found by the M4 experiments (section 3) |
-| `a04b2f8` | M4: one-command validation report and experiments |
+| `5accd40` | M0: specification |
+| `d75ab77`, `1f186bd` | M1: Black–Scholes and Greeks. M2: tree and Monte Carlo |
+| `bef9ed3`, `72de6f9` | M1 and M2 handoff |
+| `55b544a`, `0119276` | M3: implied volatility, market data, risk; and a warning fix |
+| `a04b2f8`, `80f6cfd` | M4: validation report; and handoff |
+| `93557de` | **M5: API and dashboard** |
+| `e458b7a` | **M6: release preparation** |
 | The commit containing this file | This handoff |
 
-Earlier milestones: `5accd40` specification, `d75ab77` M1, `1f186bd` M2.
-
-## 1. What was built
-
-| Module | Contents |
-|---|---|
-| `implied_vol.py` | Brent solver, six explicit statuses, uncertainty warning |
-| `market_data.py` | SPX, SPXW and SPY identification, settlement times, quote checks, CSV provider, locked yfinance adapter |
-| `smile.py` | Parity forward for SPX, volatility by strike and expiry |
-| `scenarios.py` | Full repricing, Greek attribution, residual, spot and volatility grid |
-| `synthetic.py` | Invented chains with a known smile |
-| `validation/` | Experiments and the report behind `optengine validate` |
-
-Two commands to try:
+## 2. Install and run
 
 ```bash
-uv run optengine smile SPX
+uv sync --extra dev
 ```
 
 ```bash
-uv run optengine validate
+uv run optengine serve
 ```
 
-## 2. Results
+Open http://127.0.0.1:8000. Other commands:
 
-`optengine validate` passes all 31 checks in about eight seconds. The full tables are in the generated [validation report](docs/validation/REPORT.md). A second run gave the same numbers, apart from run times. All M1 and M2 benchmark values are unchanged.
-
-### Pricing methods
-
-European call, S = K = 100, T = 1, r = 5%, q = 0, σ = 20%. Exact price 10.450584.
-
-| Method | Price | Error | Uncertainty | Median time |
-|---|---|---|---|---|
-| Tree, 500 steps | 10.446585 | −0.0040 | deterministic | 0.8 ms |
-| Monte Carlo, 100,000 paths | 10.3663 | −0.0843 | SE 0.0463 | 1.1 ms |
-| Antithetic, 100,000 paths | 10.4060 | −0.0445 | SE 0.0326 | 0.9 ms |
-
-- **Reference prices** match within 5 × 10⁻¹³, and **Greeks** match finite differences within 2.2 × 10⁻⁶.
-- **Tree:** the fitted order is −1.00 for even and odd N. The largest error at 500 steps over 12 contracts is 0.0062.
-- **Monte Carlo:** the fitted order is −0.49 for both estimators (theory: −0.5).
-- **American prices** agree with the finite-difference solver within 0.2 cents at 2,000 steps, and 0.51 cents at 500.
-
-### Implied volatility
-
-2,700 contracts across moneyness, expiry, volatility, rate and yield:
-
-| Input price | Result |
+| Task | Command |
 |---|---|
-| Exact, vega ≥ 1 | Largest error 6 × 10⁻¹⁴ |
-| Exact, no measurable time value | 756 refused (28%); the grid includes many on purpose |
-| Rounded to a cent, no warning | 1,594 solved; median error 0.012 points, largest 0.62 |
-| Rounded to a cent, warned | 82 solved; largest error 44 points |
+| All tests | `uv run pytest` |
+| Lint and format | `uv run ruff check . && uv run ruff format --check .` |
+| Validation report | `uv run optengine validate` |
+| Synthetic smile | `uv run optengine smile SPX` |
 
-All six statuses occur when expected.
+## 3. What is complete
 
-### Volatility smiles from synthetic quotes
-
-| Chain | Usable quotes | Largest error | Largest error against the bid–ask effect |
-|---|---|---|---|
-| SPX and SPXW, 5 series | 381 | 0.09 points | 0.27 times |
-| SPY, 3 series, European approximation | 229 | 0.62 points | 6.3 times |
-
-The estimated SPX forwards are within 0.011 of the true value, on an index at 5,000.
-
-### Risk scenarios
-
-One long call as above, five days elapsed:
-
-| Spot, volatility | Full repricing | Greek estimate | Residual |
-|---|---|---|---|
-| −1%, +1 point | −0.339 | −0.340 | +0.001 |
-| −5%, +5 points | −1.149 | −1.161 | +0.012 |
-| −20%, +20 points | −2.975 | −1.567 | −1.408 |
-
-### Unfavourable results
-
-- The default seed is unlucky: the average absolute z is 1.43, against about 0.8 expected. The seed has not been changed.
-- Nominal 95% intervals contained the price in only 71% of runs with rare payoffs and 73% at 300% volatility. Every one of those runs carried a warning.
-- The tree error grew in 7 of 60 comparisons with the next larger N.
-- Antithetic sampling gives no gain far out of the money.
-- The Greek estimate misses 47% of the result in the largest downward shock.
-- If puts are quoted after the index has moved 0.2%, the forward is still accepted, and volatilities are wrong by up to 0.25 points.
-
-## 3. A fault found and fixed
-
-The M3 warning for poorly identified volatility used the slope at the solution. For prices within half a cent of their lower bound, that slope can look healthy: one contract with a true volatility of 2% solved to 8.9% **with no warning**.
-
-The solver now also solves at both ends of the price range and reports the larger move. That bounds the error instead of estimating it. A solve takes about 0.07 ms instead of 0.03 ms. The volatilities themselves did not change. Three regression tests cover it.
-
-## 4. Market data status
-
-| Item | Status |
+| Capability | State |
 |---|---|
-| CSV ingestion | Works from file to smile; tested with synthetic files |
-| yfinance adapter | Written and tested against a fake. **Never run against Yahoo** |
-| Requests to Yahoo in M3 and M4 | None |
-| Downloaded data in the repository | None |
+| Black–Scholes–Merton prices and five analytical Greeks | Done |
+| European and American tree prices, 500 steps by default | Done |
+| Vectorised Monte Carlo, 100,000 paths, intervals, antithetic variates | Done |
+| Implied volatility with SciPy's Brent solver | Done |
+| SPX, SPXW and SPY chains with pandas; smiles by strike and expiry | Done with synthetic data and CSV files |
+| Live yfinance ingestion | Adapter written, **locked and never run against Yahoo** |
+| Risk scenarios and attribution | Done |
+| One-command validation report | Done |
+| FastAPI service and five-page dashboard | Done |
+| CI configuration for Python 3.11 and 3.12 | Written, **never run on GitHub** |
 
-- **Permission.** The adapter refuses to start unless the caller passes `permission_confirmed=True`. This records a statement; it does not create permission. It is not available from the command line and will not be in the dashboard.
-- **SPX forwards** come from put–call parity: the median over pairs with matching strike and settlement, within 5% of spot. At least five pairs are needed, and 80% must be consistent.
-- **Timestamps.** The last-trade time is kept separate and never treated as a quote time. Smiles say when the quote time is unknown.
-- **SPY** results are labelled as a European approximation and show the size of the early-exercise premium.
-
-The rules are in [MARKET_DATA.md](docs/MARKET_DATA.md).
-
-## 5. Tests
+## 4. Tests
 
 | Check | Python 3.12.16 | Python 3.11.18 |
 |---|---|---|
-| Full suite | 329 passed | 329 passed |
-| Clean clone from the lockfile | 329 passed; report 31 of 31 | 329 passed; report 31 of 31 |
+| Full suite | 455 passed | 455 passed |
+| Fresh clone from the lockfile | 455 passed | 455 passed |
+| Fresh clone: validation report | 31 of 31 checks | 31 of 31 checks |
+| Fresh clone: dashboard starts | yes | yes |
+| Ruff lint and format | pass | pass |
 | Line and branch coverage | 99% | not measured |
-| Ruff lint and format | pass | same source |
 
-- One statement is not covered: the call that would contact Yahoo.
-- **Planted bugs:** the tests caught 74 of 75, one of them only after I added a missing test. The other changed no result, because the check it removed was redundant; I deleted that check.
-- **The report as a check:** nine bugs were planted, and all nine now make it fail. Two passed at first, so I added stricter checks. One of those exposed the fault in section 3.
-- No test checks a run time. Continuous integration is planned for M6 and has not run.
+- 329 tests are from M1 to M4 and still pass. M5 and M6 added 126, of which 19 drive a real browser.
+- Seven statements are uncovered. They are error branches that the API's limits make unreachable or very unlikely, and the call that would contact Yahoo.
+- The built package was installed in a separate environment, where the dashboard and stored report both work.
+- **Planted bugs:** 29 were put into the API and dashboard code. The tests caught 26. Two misses were real gaps: one test could never fail, and one check looked in the wrong place. Both are fixed. The third changes nothing.
 
-## 6. Specification changes
+## 5. Numerical results
+
+No pricing code changed in M5 or M6. Rerunning the report reproduced every stored number except run times.
+
+European call, S = K = 100, one year, r = 5%, q = 0, σ = 20%. Exact price 10.450584.
+
+| Method | Price | Error | Standard error | Median time |
+|---|---|---|---|---|
+| Tree, 500 steps | 10.446585 | −0.0040 | deterministic | 0.77 ms |
+| Monte Carlo, 100,000 paths | 10.366264 | −0.0843 | 0.0463 | 1.09 ms |
+| Antithetic, 100,000 paths | 10.406039 | −0.0445 | 0.0326 | 0.88 ms |
+
+- **Greeks** match finite differences within 2.2 × 10⁻⁶.
+- **Convergence order:** tree −1.00, Monte Carlo −0.49 (theory: −1 and −0.5).
+- **American prices** are within 0.2 cents of an independent method at 2,000 steps, and 0.51 cents at 500.
+- **Implied volatility:** exact prices recover it almost perfectly when the price depends clearly on volatility. With prices rounded to a cent, the largest error without a warning is 0.62 points.
+- **Synthetic smiles:** largest error 0.09 points for SPX and SPXW, and 0.62 points for SPY's European approximation.
+
+**Unfavourable results**
+- Nominal 95% intervals covered the price in only 71% to 73% of runs with rare payoffs or 300% volatility. Every such run warned.
+- The Greek estimate misses 47% of the loss when spot falls 20% and volatility rises 20 points.
+- Puts quoted after a 0.2% index move are not detected, and volatilities are then wrong by up to 0.25 points.
+
+## 6. API
+
+Full reference: [docs/API.md](docs/API.md).
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/meta` | Limits, defaults, units |
+| `POST /api/price` | All applicable methods, with errors and intervals |
+| `POST /api/greeks`, `POST /api/curve` | Greeks at a point, and curves |
+| `POST /api/convergence/tree`, `POST /api/convergence/monte-carlo` | Error against work |
+| `POST /api/implied-volatility` | Volatility or a named status |
+| `POST /api/scenarios` | Repricing, attribution, grid |
+| `GET /api/smile/synthetic`, `GET /api/smile/synthetic.csv` | Invented chains as smiles, or as a file |
+| `POST /api/smile/csv` | Smiles from an uploaded chain |
+| `GET /api/validation` | Stored validation report |
+
+- It listens on this computer only, stores nothing and has no live-data endpoint.
+- The default price request takes about 6 ms, an American one 64 ms and an American grid about 130 ms, measured in process. The target was 200 ms for the pricing page.
+
+## 7. Dashboard
+
+Checked in Google Chrome at 1440, 1024, 768 and 390 px, automatically and by eye.
+
+| Checked | Result |
+|---|---|
+| Console errors, missing files, outside requests | None |
+| Page overflow, cut-off text, blank charts | None. Wide tables scroll inside their panels |
+| Shown values against the API | Match |
+| American exercise | Black–Scholes and Monte Carlo are switched off, with the reason |
+| Warnings, undefined Greeks, refused trees, stopped server | Shown clearly |
+| CSV upload | Valid file accepted; malformed file refused |
+
+**Faults found by looking at screenshots, now fixed.** The chart library rounded reference lines to two decimals, so a benchmark of 0.0286 was drawn at 0.03. The numbers in the tables were always right. A clipped table, an overlapping label and a stray "null" were also fixed.
+
+**Screenshots** are in [docs/screenshots](docs/screenshots/), all from synthetic data: [pricing](docs/screenshots/1-pricing.png), [American put](docs/screenshots/1-pricing-american.png), [warning](docs/screenshots/1-pricing-warning.png), [Greeks](docs/screenshots/2-greeks.png), [convergence](docs/screenshots/3-convergence.png), [implied volatility](docs/screenshots/4-implied-volatility.png), [SPX smiles](docs/screenshots/4-smiles-spx-synthetic.png), [SPY smiles](docs/screenshots/4-smiles-spy-synthetic.png), [scenarios](docs/screenshots/4-risk-scenarios.png), [methodology](docs/screenshots/5-methodology.png), [narrow screen](docs/screenshots/narrow-pricing.png).
+
+## 8. Privacy and licence audit
+
+Every version of every file in the Git history was searched, along with commit messages.
+
+| Looked for | Found |
+|---|---|
+| Private study or career material | None |
+| Passwords, keys, tokens | None |
+| Local file paths, usernames, email addresses in files | None |
+| Downloaded market data | None |
+| Personal details in commit records | **The author's name and university email, on every commit** |
+
+- **Licences.** The project is MIT. ECharts 6.1.0 (Apache 2.0) and the Inter and IBM Plex Mono fonts (OFL 1.1) are bundled unmodified with their licence texts. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Market data.** All quotes are synthetic, including those in screenshots.
+- **AI assistance** is acknowledged in the README and on the methodology page.
+
+## 9. Decision before publishing
+
+**Commit email.** Publishing makes the university email address public. To avoid that, the commits must be rewritten with a private address such as GitHub's no-reply one. That changes every commit hash, including those in this file, so it should be done once, after the review.
+
+## 10. Differences from the approved specification
 
 | Change | Reason |
 |---|---|
-| Implied-volatility uncertainty is solved, not estimated from the slope | Section 3 |
-| `validation/` is a package, not one `experiments.py` file | Experiments, references and report writing are separate jobs |
-| Benchmark contracts and the finite-difference solver moved from `tests/` into the package | The report and the tests share one copy |
-| Results are generated in `docs/validation/`, replacing hand-copied tables | They cannot go out of date unnoticed |
-| `binomial.price_with_warnings` added in M3 | An American tree can fall below its exact lower bound; the API must pass this on |
+| A method that cannot run returns `null` and a reason in `/api/price`, not an error | One failing method should not hide the others |
+| Unreadable CSV files return 422, not 503 | The upload is at fault, not a service. No live source is exposed |
+| Playwright added as a development dependency | You asked for automated browser tests. It is not needed to run the project |
+| The antithetic colour is a darker green | The planned one failed a colour-blindness check |
+| `GET /api/smile/synthetic.csv` added | Gives users a correct example file to try the upload |
+| `api/results.py` added beside `app.py` and `schemas.py` | Keeps routes separate from building results |
 
-**Your request on warnings.** ARCHITECTURE section 5 now requires every API response to carry the engine's warnings unchanged. This covers the Monte Carlo high-volatility warning and the American lower-bound warning. A missing standard error is `null`, never 0. M5 must implement and test this.
-
-## 7. Known limitations
+## 11. Known limitations
 
 - All methods share one model. Their agreement says nothing about real markets.
-- Smile recovery is measured on synthetic quotes that follow the model. Real quotes will be worse.
-- Small timing mismatches between calls and puts cannot be detected from the quotes.
-- SPX expiry times use the scheduled opening or close. Holidays and early closes are not modelled.
-- American implied volatility is out of scope, so SPY volatilities are biased upwards.
-- An American tree with few steps can fall well below its lower bound: by 2.25 in the worst one-step case found. It warns.
-- American references carry their own error of up to about 0.2 cents.
+- **No live market calibration has been done.** Smile results are synthetic.
+- SPY volatilities are a European approximation and tend to be too high.
+- American Greeks and American implied volatility are out of scope.
+- Holidays and early closes are not modelled in expiry times.
+- An American tree with very few steps can fall below its exact lower bound. It warns.
+- The dashboard was tested in Chrome only, not Safari or Firefox, and not with a screen reader.
+- The service has no login. It must not be placed on a public network.
 - Run times come from one laptop.
 
-## 8. Unresolved issues
+## 12. Unresolved
 
-- **Yahoo permission** has not been established, so the adapter stays locked and unverified.
-- No known defects in M1 to M4.
+- CI has not run on GitHub. The first push will show whether it passes there.
+- Permission from Yahoo has not been established, so the adapter stays locked and unverified.
+- No known defects.
 
-## 9. Remaining work
+## 13. Repository structure
 
-**M5: API and dashboard**
-- FastAPI on 127.0.0.1 with the endpoints in ARCHITECTURE section 5
-- Five pages, with smiles on the implied-volatility page and the stored report on the methodology page
-- Synthetic data by default; CSV upload kept in memory; no live download
-- Warnings and data source shown beside every result; no pricing formulas in JavaScript
-- API tests and a manual browser check at three widths
+```
+├── README.md, REVIEW_HANDOFF.md, LICENSE, THIRD_PARTY_NOTICES.md
+├── pyproject.toml, uv.lock, .python-version
+├── .github/workflows/ci.yml
+├── docs/
+│   ├── SPECIFICATION, MATHEMATICS, ARCHITECTURE, API, VALIDATION, MARKET_DATA (.md)
+│   ├── validation/        REPORT.md, report.json (generated)
+│   └── screenshots/
+├── src/optengine/
+│   ├── inputs.py, bounds.py
+│   ├── black_scholes.py, binomial.py, monte_carlo.py, implied_vol.py
+│   ├── market_data.py, synthetic.py, smile.py, scenarios.py
+│   ├── cli.py
+│   ├── validation/        references, finite_difference, experiments, report
+│   └── api/               schemas, results, app, static/
+└── tests/                 one file per module, plus test_api.py and test_browser.py
+```
 
-**M6: release preparation**
-- CI on both Python versions, and licence notices for bundled ECharts and fonts
-- Final documents, an updated AI acknowledgement, and screenshots from synthetic data only
-- A check that private material is absent; publishing only after separate approval
+## 14. Suggested review order
 
-## 10. Suggested review order
+1. Run the dashboard and try the American, warning and CSV cases.
+2. `api/schemas.py`, then `api/results.py`: check the unit conversions.
+3. `js/pages/pricing.js`: confirm it only displays.
+4. The findings at the top of the [validation report](docs/validation/REPORT.md).
+5. Sections 9 to 12 above.
 
-1. The findings at the top of the [validation report](docs/validation/REPORT.md)
-2. `implied_vol.py`, with MATHEMATICS section 8
-3. `estimate_forward` in `smile.py`, with MARKET_DATA section 6
-4. `scenarios.py`, with MATHEMATICS section 9
-5. `validation/experiments.py`, one experiment at a time
-
-**M5 will not start until this review is complete.**
+**Nothing will be published until this review is complete.**
