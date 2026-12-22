@@ -19,7 +19,9 @@ classifiers = [
 # Dependencies are added milestone by milestone, only when first needed.
 dependencies = [
     "numpy>=1.26",
+    "pandas>=2.2",
     "scipy>=1.13",
+    "tzdata>=2024.1; sys_platform == 'win32'",  # New York settlement times
 ]
 
 [project.optional-dependencies]
@@ -28,6 +30,14 @@ dev = [
     "pytest-cov>=5.0",
     "ruff>=0.6",
 ]
+
+# Optional and unofficial. Read docs/MARKET_DATA.md section 2 before using it.
+market = [
+    "yfinance>=0.2.50",
+]
+
+[project.scripts]
+optengine = "optengine.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/optengine"]

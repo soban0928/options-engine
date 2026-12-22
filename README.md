@@ -2,13 +2,16 @@
 
 An educational Python engine that prices the same option three ways, by the Black–Scholes–Merton formula, a binomial tree and Monte Carlo simulation, and measures how accurate and how costly each method is.
 
-> **Status: in development.** The three pricing methods and the Greeks are implemented and tested. Implied volatility, market data, risk scenarios, the API and the dashboard are planned.
+> **Status: in development.** The pricing engine, implied volatility, smiles and risk scenarios are implemented and tested. The API and the dashboard are planned.
 
 ## What works now
 
 - European prices and analytical Greeks, with a continuous dividend yield
 - European and American prices on a Cox–Ross–Rubinstein tree (500 steps by default)
 - European Monte Carlo prices (100,000 vectorised paths by default) with standard errors, confidence intervals and antithetic variates
+- Implied volatility with SciPy's Brent solver, explicit failure statuses and a warning when the price barely depends on volatility
+- Volatility smiles by strike and expiry from a synthetic chain or your own CSV of SPX, SPXW or SPY quotes, with quote-quality checks
+- Risk scenarios with full repricing, a Greek-based explanation and the unexplained residual
 - Correct handling of expiry, zero volatility, negative rates and negative yields
 - Errors or warnings where a method stops being reliable, instead of a plausible wrong number
 
@@ -28,6 +31,14 @@ put = Contract(OptionKind.PUT, 100, 1.0, ExerciseStyle.AMERICAN)
 binomial.price(put, market, 0.20)  # 6.0888, against 5.5735 for the European put
 ```
 
+Print a volatility smile from the built-in synthetic chain:
+
+```bash
+uv run optengine smile SPX
+```
+
+**Real quotes:** use a CSV file you are entitled to use. An optional yfinance adapter exists, but Yahoo's terms prohibit automated collection without its permission, so it stays locked until the caller states that permission has been obtained. See [docs/MARKET_DATA.md](docs/MARKET_DATA.md).
+
 ## Install and test
 
 Requires [uv](https://docs.astral.sh/uv/).
@@ -42,9 +53,6 @@ uv run pytest
 
 ## Planned
 
-- Implied volatility with explicit failure conditions
-- Optional SPY and SPX option chains through yfinance, with quote checks and volatility smiles by expiry
-- Hypothetical risk scenarios, with full revaluation compared against the Greek approximation
 - One-command convergence and cost comparisons
 - A local five-page dashboard; every calculation runs in Python
 

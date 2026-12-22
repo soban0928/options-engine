@@ -1,6 +1,6 @@
 # Validation plan
 
-**Status:** groups A to F are implemented and pass. Section 6 gives measured engine results. Groups G to J and the M4 experiments are planned. Figures described as "scratch" come from prototype calculations used to choose tolerances.
+**Status:** groups A to H and J are implemented and pass. Section 6 gives measured engine results. Group I is planned. Figures described as "scratch" come from prototype calculations used to choose tolerances.
 
 ## 1. Principles
 
@@ -82,7 +82,8 @@ Over a seeded grid of contracts, including negative rates and yields:
 
 ### G. Implied volatility (M3)
 - **Round trip:** σ recovered within 10⁻⁸ where vega ≥ 1.
-- Where vega is smaller, test the **repriced value** instead, and that the warning appears.
+- Where vega is smaller, test the **repriced value** instead. Any error above 0.1 points must carry a warning.
+- The grid covers 5,400 combinations of moneyness, expiry, volatility, rate, yield and type.
 - Every status in MATHEMATICS section 8 has a test, including prices exactly on and just outside a bound.
 - Prices rounded to the cent recover σ within the reported price sensitivity, with a small allowance for curvature.
 - Brent agrees with a simple bisection written in the test.
@@ -94,7 +95,7 @@ Over a seeded grid of contracts, including negative rates and yields:
 - Shocks giving negative volatility or time are rejected.
 
 ### J. Market data and smiles (M3)
-All tests use synthetic tables built in the test suite and make no network call. The download function is replaced by a fake that returns those tables or raises an error.
+All tests use synthetic tables and make no network call; the suite blocks sockets, so an accidental request fails. The download function is replaced by a fake that returns those tables or raises an error.
 - **Every rejection reason** has a row that triggers it, and the counts add up to the input size.
 - Midpoints are exact; the last price is never used; missing volume stays missing.
 - **Known smile recovered.** Prices generated from a chosen volatility for each strike, then rounded to a cent, return that smile within the reported price sensitivity.
@@ -102,7 +103,9 @@ All tests use synthetic tables built in the test suite and make no network call.
 - AM and PM roots at one expiry stay separate, with different times to expiry.
 - SPY results carry the approximation label. SPX requests never return SPY data, or the reverse.
 - Network failure, rate limit, empty chain, missing columns and an unknown expiry each give their own error.
-- One optional live check, excluded from the default run and from CI, inspects structure only and stores nothing.
+- The yfinance adapter refuses to start without the permission statement. There is no live test, so its behaviour against Yahoo is **unverified**.
+- The forward resists two bad quotes in eleven, and refuses too few pairs, inconsistent pairs, a badly wrong rate and mixed settlements.
+- The synthetic SPY chain has American prices, so the upward bias of the European approximation is measured, not assumed.
 
 ### I. API and dashboard (M5)
 - API results equal direct engine calls after unit conversion. Limits and error messages are tested.

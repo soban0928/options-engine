@@ -132,7 +132,7 @@ Low volatility with a large carry breaks this. For σ = 1%, r = 10%, q = 0, T = 
 
 **Overflow.** The highest terminal spot is `S e^(σ√(TN))`. With σ = 5, T = 30 and N = 5,000 the exponent is about 1,936, beyond the double-precision limit near 709. The engine refuses when `ln(S) + σ√(TN) > 700`.
 
-**Zero volatility** makes u = d, so p is undefined. The tree function returns the closed limits of section 5. At very low but positive volatility, an American tree can exercise only at its own time steps, so it can fall slightly below the exact lower bound; the gap closes as N grows.
+**Zero volatility** makes u = d, so p is undefined. The tree function returns the closed limits of section 5. At very low but positive volatility, an American tree can exercise only at its own time steps, so it can fall below the exact lower bound; the gap closes as N grows. The gap is usually small because the probability check already refuses most low-volatility trees, but with very few steps it can be large: one case with N = 1 fell short by 2.2 on a spot of 100. `price_with_warnings` returns the price as computed together with a warning.
 
 **Convergence.** The European error is of order 1/N but not smooth: it oscillates with N because the strike moves relative to the terminal nodes. At the money with S = K = 100, T = 1, r = 5%, σ = 20%, the error is about −2.0/N for even N and +1.75/N for odd N. A fitted order therefore uses even and odd N separately, or an error envelope.
 
@@ -177,7 +177,7 @@ Given a European price, find σ with `BSM(σ) = price`. The BSM price is continu
 
 1. Check T > 0 and the bounds.
 2. Convert an in-the-money price to its out-of-the-money counterpart by parity, to avoid subtracting nearly equal numbers inside the solver.
-3. Run Brent's method on the fixed bracket σ ∈ [10⁻⁴, 5]. Brent keeps a sign change bracketed, so it cannot diverge as Newton's method can when vega is small.
+3. Run Brent's method (`scipy.optimize.brentq`) on the fixed bracket σ ∈ [10⁻⁴, 5]. Brent keeps a sign change bracketed, so it cannot diverge as Newton's method can when vega is small.
 
 | Status | Meaning |
 |---|---|
@@ -190,7 +190,7 @@ Given a European price, find σ with `BSM(σ) = price`. The BSM price is continu
 
 The bracket is a **supported numerical domain, not a mathematical bound**. Any σ > 0 is a valid model input, and a price can correspond to a σ outside the bracket. The solver then says so rather than returning an endpoint.
 
-**Conditioning.** An error δ in the price moves the answer by about `δ / vega`. The result reports this for half a cent, `0.005 / vega`, and warns when it exceeds one volatility point:
+**Conditioning.** An error δ in the price moves the answer by about `δ / vega`. The caller supplies δ: half a cent by default, half the bid–ask spread for market quotes. The result reports `δ / vega` and warns when it exceeds one volatility point. This is a first-order estimate, so where it is large it means "unknown", not a precise error bar. For half a cent:
 
 | Contract (true σ) | Vega | Effect of half a cent |
 |---|---|---|
@@ -208,6 +208,7 @@ A scenario changes the inputs from (S, σ, r, T) to (S(1 + s), σ + v, r + g, T 
 
 - s is a relative spot move, v an absolute volatility shift, g an absolute rate shift, and h elapsed years. q stays fixed.
 - A shock giving σ < 0 or T < 0 is rejected.
+- From a base with T = 0 or σ = 0 the full revaluation is returned without attribution, because the Greeks are undefined.
 
 ```
 Full P&L       = quantity × [V(shocked) − V(base)]

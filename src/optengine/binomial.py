@@ -6,6 +6,7 @@ See docs/MATHEMATICS.md section 6.
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -20,6 +21,34 @@ from optengine.inputs import (
 )
 
 DEFAULT_STEPS = 500
+
+
+@dataclass(frozen=True, slots=True)
+class TreeResult:
+    price: float
+    steps: int
+    warnings: tuple[str, ...]
+
+
+def price_with_warnings(
+    contract: Contract, market: Market, volatility: float, steps: int = DEFAULT_STEPS
+) -> TreeResult:
+    """The tree price, with a warning if the tree has missed a better exercise time.
+
+    An American tree exercises only at its own time steps. When volatility is very low the
+    best time can fall between two steps, and the price then lands below the exact lower
+    bound. The price is reported as computed and is not raised to the bound.
+    """
+    value = price(contract, market, volatility, steps)
+    shortfall = zero_volatility_price(contract, market) - value
+    warnings = ()
+    # A European tree satisfies its own bound exactly, so only American prices can fall short.
+    if shortfall > 1e-9 * contract.strike:
+        warnings = (
+            f"The tree price is {shortfall:.2g} below the exact lower bound because exercise "
+            "is only possible at tree steps. Use more steps.",
+        )
+    return TreeResult(value, steps, warnings)
 
 
 def minimum_steps(expiry: float, market: Market, volatility: float) -> int:

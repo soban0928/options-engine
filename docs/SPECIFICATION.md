@@ -62,7 +62,7 @@ A price is for one option on one unit of the underlying. Scenario results multip
 - **F6. Scenarios.** Revalue a position in full under shocks to spot, volatility, rate and time. For European options, compare the result with the Greek approximation and show the unexplained residual.
 - **F7. Experiments.** Measure tree error against N, Monte Carlo root-mean-square error against n, variance reduction, and run time against error.
 - **F8. API and dashboard.** Expose F1 to F7 locally. JavaScript formats and draws; it calculates no financial quantity. F9 and F10 are also exposed.
-- **F9. Market data.** Load an SPY or `^SPX` chain on request, filter by expiry and strike, check quote quality, compute midpoints and implied volatilities, and draw smiles by expiry, under the rules of MARKET_DATA.
+- **F9. Market data.** Load an SPY or SPX chain from a local CSV file, or a synthetic chain by default; filter by expiry and strike, check quote quality, compute midpoints and implied volatilities, and draw smiles by expiry, under the rules of MARKET_DATA. An optional yfinance adapter exists but needs confirmed permission.
 - **F10. Validation report.** One command regenerates the validation results shown in the documentation and on the methodology page.
 
 ## 5. Dashboard pages
@@ -72,16 +72,16 @@ A price is for one option on one unit of the underlying. Scenario results multip
 | 1. Pricing | What is this option worth, and do the methods agree? | Inputs; three method prices; difference from BSM; Monte Carlo interval; no-arbitrage bounds; parity check |
 | 2. Greeks | How does the price respond to each input? | Five Greeks with units; a price or Greek curve against spot, volatility or time |
 | 3. Convergence | How fast does each method approach the benchmark, and at what cost? | Tree error against N (odd and even); Monte Carlo error against n; plain and antithetic; error against run time |
-| 4. Implied volatility and risk | What volatility do prices imply, and what could a position lose? | Solver result and status; smiles by expiry (synthetic by default, SPY or SPX on request) with quote-quality counts and timestamps; spot and volatility grid; attribution with residual |
+| 4. Implied volatility and risk | What volatility do prices imply, and what could a position lose? | Solver result and status; smiles by expiry (synthetic by default, SPY or SPX from a CSV file) with quote-quality counts and timestamps; spot and volatility grid; attribution with residual |
 | 5. Methodology | Why should I trust this? | Assumptions, equations, stored validation results, limitations, AI acknowledgement |
 
-Every page carries the label **"Hypothetical contract. Model output, not market data."** The smile section replaces it with the instrument, source, retrieval time and delay when it shows downloaded quotes.
+Every page carries the label **"Hypothetical contract. Model output, not market data."** The smile section replaces it with the instrument, source, retrieval time and delay when it shows a user's own quotes.
 
 ## 6. Quality requirements
 
 - Python 3.11 and 3.12, with every test passing on both.
 - Ruff lint and format clean; type hints on all public functions.
-- No network access at run time except an explicit chain request; ECharts and fonts are bundled.
+- No network access at run time; ECharts and fonts are bundled.
 - Pricing calculator responses in under 200 ms at default settings on the owner's laptop. This is measured in M5, not a test assertion.
 - Each algorithm readable in one sitting: one module per method, with equations referenced in docstrings.
 
@@ -116,4 +116,5 @@ Each milestone ends with an updated `REVIEW_HANDOFF.md` and a stop for owner rev
 | D11 | Local Git repository, no remote until publication is approved |
 | D12 | M1 and M2 are reviewed together, then M3 and M4 |
 | D13 | Design tokens, fonts and ECharts are copied from the owner's volatility engine, with licences |
-| D14 | Added at approval: optional SPY and SPX chain ingestion with yfinance and pandas, and smiles by expiry |
+| D14 | Added at approval: SPY and SPX chain ingestion with pandas and yfinance-compatible columns, and smiles by expiry |
+| D15 | Added before M3: CSV files are the main route for real quotes. The yfinance adapter requires a statement that permission has been obtained, and has not been run against Yahoo |

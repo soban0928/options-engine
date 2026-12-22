@@ -35,7 +35,8 @@ options-engine/
 │   ├── monte_carlo.py         plain and antithetic estimators
 │   ├── implied_vol.py         bracketed solver, statuses, diagnostics
 │   ├── market_data.py         chain download (yfinance), cleaning and midpoints (pandas)
-│   ├── smile.py               forwards, implied volatility by strike and expiry
+│   ├── synthetic.py           invented chains with a known smile; the default data
+│   ├── smile.py               parity forwards, implied volatility by strike and expiry
 │   ├── scenarios.py           shocks, grid, attribution
 │   ├── experiments.py         convergence, variance reduction, timing
 │   ├── cli.py                 optengine serve | validate
@@ -69,7 +70,11 @@ black_scholes.price(contract, market, volatility) -> float
 black_scholes.greeks(contract, market, volatility) -> Greeks
 binomial.price(contract, market, volatility, steps=500) -> float
 monte_carlo.price(contract, market, volatility, *, seed, paths=100_000, antithetic=False, confidence=0.95) -> MonteCarloResult
-implied_vol.solve(contract, market, observed_price) -> ImpliedVolResult
+binomial.price_with_warnings(contract, market, volatility, steps=500) -> TreeResult
+implied_vol.solve(contract, market, observed_price, price_uncertainty=0.005) -> ImpliedVolResult
+market_data.clean(snapshot, rules=None) -> CleanChain
+smile.build_smiles(chain, rate, dividend_yield=None) -> SmileSet
+scenarios.evaluate(contract, market, volatility, quantity, shock, steps=500) -> ScenarioResult
 ```
 
 **Why volatility is a separate argument.** It is the unknown in the implied-volatility problem, so it does not belong in `Market`.
@@ -90,7 +95,8 @@ implied_vol.solve(contract, market, observed_price) -> ImpliedVolResult
 | scipy ≥ 1.13 | `special.ndtr`, `optimize.brentq` | Accurate normal tails; a proven root finder |
 | fastapi ≥ 0.115, pydantic ≥ 2.7,<3, uvicorn ≥ 0.30 | Local API | Required; same bounds as the volatility engine |
 | pandas (M3) | Option-chain tables | Required; used only by `market_data.py` and `smile.py` |
-| yfinance (M3, optional extra `market`) | Chain download | Required source. Imported only inside the download function, so everything else works without it |
+| yfinance (M3, optional extra `market`) | Chain download | Imported only inside the adapter, so everything else works without it. The adapter refuses to run unless the caller states that permission has been obtained |
+| tzdata (Windows only) | New York settlement times | Other systems include time zone data |
 | **Development:** pytest, pytest-cov, ruff, httpx | Tests, lint, API test client | Same as the volatility engine |
 
 - **Not used:** matplotlib, QuantLib, numba, Playwright. QuantLib would be a good outside benchmark, but it adds a heavy dependency; VALIDATION explains the independent checks used instead (D9).
@@ -112,14 +118,14 @@ Local only, bound to 127.0.0.1. Calculations use POST with a JSON body. They are
 | `POST /api/implied-volatility` | Volatility, status, diagnostics, warnings |
 | `POST /api/scenarios` | Spot and volatility grid, plus attribution for European options |
 | `GET /api/smile/synthetic` | The default synthetic smile |
-| `GET /api/market/expiries` | Listed expiries for `SPY` or `^SPX` |
-| `POST /api/market/smile` | Smiles for chosen expiries and strikes, with rejection counts, timestamps, source and warnings |
+| `POST /api/smile/csv` | Smiles from a CSV file the user supplies, with rejection counts, timestamps, source and warnings |
 | `GET /api/validation` | The stored validation report, with machine and versions |
 
 - **Units.** Requests carry percentages and days in fields that say so (`volatility_pct`, `expiry_days`). Conversion happens once, in `schemas.py`.
 - **Errors.** Invalid fields and numerical limits return 422 with the field and a plain message. An unsolvable implied volatility returns 200 with its status, because it is a valid answer.
+- **Warnings are part of the result.** Every response that contains a price, volatility or scenario has a `warnings` list, passed on unchanged from the engine, and the page shows it beside the number. This covers rare payoffs and heavy tails in Monte Carlo, an American tree below its lower bound (`price_with_warnings`, not `price`), poorly identified implied volatility and the SPY approximation. A missing standard error is `null`, never 0.
 - **Market data failures** return 503 with a cause and never synthetic data in its place.
-- **Market requests** are made only when the user asks. Results stay in memory for the session and are not written to disk.
+- **No live endpoint.** The yfinance adapter is not exposed through the API or dashboard while permission is unresolved. Uploaded quotes stay in memory and are not written to disk.
 - **JSON.** NaN and infinity are never sent. Undefined values are `null` with a reason.
 - **Work limits.** N ≤ 5,000, n ≤ 1,000,000 and at most 21 × 15 grid cells. Grid trees are limited to 500 steps. A convergence request is limited to N ≤ 1,000 and total work of 5,000,000 payoffs.
 
