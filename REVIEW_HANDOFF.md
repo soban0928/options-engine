@@ -1,21 +1,37 @@
 # Final review handoff: Milestones 0 to 6
 
 - **Date:** 2026-12-22
-- **State:** all milestones complete, **stopped for the final independent review**.
+- **State:** all milestones complete. The independent source review is done and its two defects are fixed. **Stopped for approval before the first push.**
 - **Repository:** local only, branch `main`, no remote. Nothing has been published.
 
 ## 1. Commits
 
 | Commit | Contents |
 |---|---|
-| `5accd40` | M0: specification |
-| `d75ab77`, `1f186bd` | M1: Black–Scholes and Greeks. M2: tree and Monte Carlo |
-| `bef9ed3`, `72de6f9` | M1 and M2 handoff |
-| `55b544a`, `0119276` | M3: implied volatility, market data, risk; and a warning fix |
-| `a04b2f8`, `80f6cfd` | M4: validation report; and handoff |
-| `93557de` | **M5: API and dashboard** |
-| `e458b7a` | **M6: release preparation** |
+| `efd2db6` | M0: specification |
+| `db88fda`, `f795aab` | M1: Black–Scholes and Greeks. M2: tree and Monte Carlo |
+| `7a1249c`, `b7713f4` | M1 and M2 handoff |
+| `41e8406`, `7aec812` | M3: implied volatility, market data, risk; and a warning fix |
+| `c220dad`, `7909dd3` | M4: validation report; and handoff |
+| `4e4ecb7` | M5: API and dashboard |
+| `cf1b50c`, `3f132c3` | M6: release preparation; and handoff |
+| `bd6cd2f` | **Fixes from the independent review** |
 | The commit containing this file | This handoff |
+
+Every hash changed when the commit email was replaced (section 9). Files, dates and messages did not. Older versions of this file quote hashes that no longer exist.
+
+### Fixes from the independent review
+
+The reviewer reproduced all 31 validation checks and the benchmark prices, and found two defects.
+
+| Defect | Cause | Now |
+|---|---|---|
+| `POST /api/smile/csv` returned 500 if the file had a column named `root` | The engine adds columns with that name. `expiry`, `kind` and `symbol_strike` failed the same way | Columns the engine does not use are ignored. The smile is the same as without them |
+| `POST /api/price` returned 500 for an expiry such as `1e-320` days | The tree's time step rounded to exactly zero, giving zero divided by zero. Tree convergence and scenarios failed the same way | The tree refuses and says why. In `/api/price` its price is null with the reason, and other methods still answer |
+
+- **Tests:** 55 regression tests were added. Those for the reported failures were confirmed to fail on the old code.
+- **Wider search:** reserved headers and extreme expiries and volatilities were tried against the calculation endpoints. There were 83 server errors before the fixes and none after.
+- **Ordinary results:** 600 random tree prices and refusals are identical to the last bit before and after.
 
 ## 2. Install and run
 
@@ -55,21 +71,21 @@ Open http://127.0.0.1:8000. Other commands:
 
 | Check | Python 3.12.16 | Python 3.11.18 |
 |---|---|---|
-| Full suite | 455 passed | 455 passed |
-| Fresh clone from the lockfile | 455 passed | 455 passed |
+| Full suite | 510 passed | 510 passed |
+| Fresh clone from the lockfile | 510 passed | 510 passed |
 | Fresh clone: validation report | 31 of 31 checks | 31 of 31 checks |
 | Fresh clone: dashboard starts | yes | yes |
 | Ruff lint and format | pass | pass |
 | Line and branch coverage | 99% | not measured |
 
-- 329 tests are from M1 to M4 and still pass. M5 and M6 added 126, of which 19 drive a real browser.
-- Seven statements are uncovered. They are error branches that the API's limits make unreachable or very unlikely, and the call that would contact Yahoo.
+- 329 tests are from M1 to M4 and still pass. M5 and M6 added 126, of which 19 drive a real browser. The review fixes added 55.
+- Five statements are uncovered: rarely reached error branches, and the call that would contact Yahoo.
 - The built package was installed in a separate environment, where the dashboard and stored report both work.
 - **Planted bugs:** 29 were put into the API and dashboard code. The tests caught 26. Two misses were real gaps: one test could never fail, and one check looked in the wrong place. Both are fixed. The third changes nothing.
 
 ## 5. Numerical results
 
-No pricing code changed in M5 or M6. Rerunning the report reproduced every stored number except run times.
+The review fix changed the tree only where it used to crash. Rerunning the report on Python 3.12 reproduced every stored number except run times. On 3.11, which uses an older NumPy, a few values also differ by rounding, near 10⁻¹⁵.
 
 European call, S = K = 100, one year, r = 5%, q = 0, σ = 20%. Exact price 10.450584.
 
@@ -136,15 +152,16 @@ Every version of every file in the Git history was searched, along with commit m
 | Passwords, keys, tokens | None |
 | Local file paths, usernames, email addresses in files | None |
 | Downloaded market data | None |
-| Personal details in commit records | **The author's name and university email, on every commit** |
+| Personal details in commit records | GitHub username and GitHub no-reply address only |
+| Personal details in screenshot metadata | None |
 
 - **Licences.** The project is MIT. ECharts 6.1.0 (Apache 2.0) and the Inter and IBM Plex Mono fonts (OFL 1.1) are bundled unmodified with their licence texts. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Market data.** All quotes are synthetic, including those in screenshots.
 - **AI assistance** is acknowledged in the README and on the methodology page.
 
-## 9. Decision before publishing
+## 9. Commit email
 
-**Commit email.** Publishing makes the university email address public. To avoid that, the commits must be rewritten with a private address such as GitHub's no-reply one. That changes every commit hash, including those in this file, so it should be done once, after the review.
+Every commit now uses the owner's GitHub no-reply address, and this repository is set to use it for new commits. Each rewritten commit was compared with the original: files, dates, names and messages are identical.
 
 ## 10. Differences from the approved specification
 
@@ -173,7 +190,7 @@ Every version of every file in the Git history was searched, along with commit m
 
 - CI has not run on GitHub. The first push will show whether it passes there.
 - Permission from Yahoo has not been established, so the adapter stays locked and unverified.
-- No known defects.
+- No known defects. Both review findings are closed.
 
 ## 13. Repository structure
 
@@ -203,4 +220,4 @@ Every version of every file in the Git history was searched, along with commit m
 4. The findings at the top of the [validation report](docs/validation/REPORT.md).
 5. Sections 9 to 12 above.
 
-**Nothing will be published until this review is complete.**
+**Nothing has been pushed. Publishing waits for the owner's approval.**
