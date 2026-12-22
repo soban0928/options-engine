@@ -85,7 +85,7 @@ Over a seeded grid of contracts, including negative rates and yields:
 - Where vega is smaller, test the **repriced value** instead. Any error above 0.1 points must carry a warning.
 - The grid covers 5,400 combinations of moneyness, expiry, volatility, rate, yield and type.
 - Every status in MATHEMATICS section 8 has a test, including prices exactly on and just outside a bound.
-- Prices rounded to the cent recover σ within the reported price sensitivity, with a small allowance for curvature.
+- Prices rounded to the cent recover σ within the reported uncertainty, on 400 random contracts and on three where the slope alone would hide errors above 4 points.
 - Brent agrees with a simple bisection written in the test.
 
 ### H. Scenarios (M3)

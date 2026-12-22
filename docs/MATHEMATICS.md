@@ -190,15 +190,17 @@ Given a European price, find σ with `BSM(σ) = price`. The BSM price is continu
 
 The bracket is a **supported numerical domain, not a mathematical bound**. Any σ > 0 is a valid model input, and a price can correspond to a σ outside the bracket. The solver then says so rather than returning an endpoint.
 
-**Conditioning.** An error δ in the price moves the answer by about `δ / vega`. The caller supplies δ: half a cent by default, half the bid–ask spread for market quotes. The result reports `δ / vega` and warns when it exceeds one volatility point. This is a first-order estimate, so where it is large it means "unknown", not a precise error bar. For half a cent:
+**Conditioning.** An error δ in the price moves the answer by about `δ / vega`. The caller supplies δ: half a cent by default, half the bid–ask spread for market quotes. The solver also solves at the price plus δ and minus δ, reports the larger move, and warns when it exceeds one volatility point. If the price minus δ reaches the lower bound, zero volatility fits too, and the range extends to 0. Because the price rises with σ, the reported figure bounds the error caused by any price change up to δ. For half a cent:
 
 | Contract (true σ) | Vega | Effect of half a cent |
 |---|---|---|
 | S = K = 100, T = 1 (20%) | 37.5 | 0.013 points |
-| K = 130, T = 0.25, q = 0 (15%) | 0.056 | about 9 points |
+| K = 130, T = 0.25, r = 1%, q = 0 (15%) | 0.056 | 15 points: zero volatility also fits |
 | K = 50, T = 0.1 (20%) | 3 × 10⁻²⁶ | not identifiable |
 
-In the last case, a naive solver on the raw call price returned 0.01%, its lower bracket, with no error. The bounds check exists for this.
+**Why not use `δ / vega` alone?** Vega changes quickly at low volatility, so its value at the solution can mislead. For S = 100, K = 50, T = 3, r = −2%, q = 6%, a call with a true σ of 2% rounds to 30.44 and solves to 8.9%. There `δ / vega` is 0.8 points, below the warning limit, while the real error is 6.9 points. The first M3 version had this fault; the M4 experiments found it.
+
+In the last case of the table, a naive solver on the raw call price returned 0.01%, its lower bracket, with no error. The bounds check exists for this.
 
 **Limits of the test.** Recovering σ from a BSM price proves that the solver works. It says nothing about whether BSM describes a market.
 

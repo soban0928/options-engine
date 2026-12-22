@@ -51,7 +51,7 @@ class ImpliedVolResult:
     volatility: float | None = None
     vega: float | None = None
     repricing_error: float | None = None
-    # First-order change in volatility caused by ``price_uncertainty``.
+    # Largest change in volatility when the price moves by ``price_uncertainty`` either way.
     volatility_uncertainty: float | None = None
     warnings: tuple[str, ...] = ()
 
@@ -102,24 +102,36 @@ def solve(
 
     target = contract if lower == 0.0 else _opposite(contract)
 
-    def price_gap(volatility: float) -> float:
-        return black_scholes.price(target, market, volatility) - time_value
-
-    if price_gap(MIN_VOLATILITY) > 0 or price_gap(MAX_VOLATILITY) < 0:
-        side = "below" if price_gap(MIN_VOLATILITY) > 0 else "above"
+    lowest, highest = (
+        black_scholes.price(target, market, limit) for limit in (MIN_VOLATILITY, MAX_VOLATILITY)
+    )
+    if not lowest <= time_value <= highest:
+        side = "below" if time_value < lowest else "above"
         return failed(
             SolverStatus.OUTSIDE_SEARCH_RANGE,
             f"The solution lies {side} the supported range of "
             f"{MIN_VOLATILITY:.2%} to {MAX_VOLATILITY:.0%}.",
         )
 
-    volatility = float(brentq(price_gap, MIN_VOLATILITY, MAX_VOLATILITY, xtol=1e-13, rtol=1e-13))
+    def root(value: float) -> float:
+        def price_gap(volatility: float) -> float:
+            return black_scholes.price(target, market, volatility) - value
+
+        return float(brentq(price_gap, MIN_VOLATILITY, MAX_VOLATILITY, xtol=1e-13, rtol=1e-13))
+
+    volatility = root(time_value)
     vega = black_scholes.greeks(target, market, volatility).vega
-    uncertainty = price_uncertainty / vega if vega > 0 else float("inf")
+
+    # Solve again at both ends of the price range. Dividing by vega would be cheaper, but
+    # vega changes quickly at low volatility and can hide an error of several points.
+    low, high = time_value - price_uncertainty, time_value + price_uncertainty
+    lowest_fit = root(low) if low > lowest else 0.0
+    highest_fit = root(high) if high < highest else float("inf")
+    uncertainty = max(volatility - lowest_fit, highest_fit - volatility)
     warnings = ()
     if uncertainty > MAX_VOLATILITY_UNCERTAINTY:
         warnings = (
-            f"Poorly identified: a price change of {price_uncertainty:.4g} moves the implied "
+            f"Poorly identified: a price change of {price_uncertainty:.4g} can move the implied "
             "volatility by more than one point.",
         )
     return ImpliedVolResult(

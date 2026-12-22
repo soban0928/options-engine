@@ -7,7 +7,7 @@ from optengine import Contract, InvalidInputError, Market
 from optengine import black_scholes as bsm
 from optengine.bounds import price_bounds
 from optengine.implied_vol import SolverStatus, solve
-from tests.reference import AMERICAN, BY_NAME, CALL, CASES, PUT
+from tests.reference import AMERICAN, BY_NAME, CALL, CASES, PUT, random_inputs
 
 KINDS = [CALL, PUT]
 
@@ -126,7 +126,7 @@ def test_prices_rounded_to_a_cent():
         contract, market = Contract(CALL, strike, 0.5), Market(100, 0.03, 0.01)
         result = solve(contract, market, round(bsm.price(contract, market, 0.25), 2))
         if result.status is SolverStatus.CONVERGED and not result.warnings:
-            assert abs(result.volatility - 0.25) <= 1.2 * result.volatility_uncertainty
+            assert abs(result.volatility - 0.25) <= result.volatility_uncertainty
 
 
 def test_invalid_requests():
@@ -138,3 +138,32 @@ def test_invalid_requests():
             solve(Contract(PUT, 100, 1), market, price)
     with pytest.raises(InvalidInputError, match="price_uncertainty"):
         solve(Contract(PUT, 100, 1), market, 6, price_uncertainty=0)
+
+
+@pytest.mark.parametrize(
+    ("contract", "market", "true_volatility"),
+    [
+        (Contract(CALL, 50, 3), Market(100, -0.02, 0.06), 0.02),
+        (Contract(PUT, 110, 0.5), Market(100, 0.0, 0.06), 0.02),
+        (Contract(CALL, 90, 0.5), Market(100, 0.0, -0.02), 0.02),
+    ],
+)
+def test_a_price_within_rounding_of_its_bound_is_warned_about(contract, market, true_volatility):
+    """The slope at the solution looks healthy here, but a zero volatility fits as well."""
+    rounded = round(bsm.price(contract, market, true_volatility), 2)
+    result = solve(contract, market, rounded)
+    assert abs(result.volatility - true_volatility) > 0.04
+    assert 0.005 / result.vega < 0.01  # the slope alone would not warn
+    assert result.volatility_uncertainty == pytest.approx(result.volatility)
+    assert result.warnings
+
+
+def test_reported_uncertainty_bounds_the_error_from_rounding():
+    checked = 0
+    for market, strike, expiry, volatility in random_inputs(400, seed=7):
+        contract = Contract(CALL, strike, expiry)
+        result = solve(contract, market, round(bsm.price(contract, market, volatility), 2))
+        if result.volatility is not None:
+            checked += 1
+            assert abs(result.volatility - volatility) <= result.volatility_uncertainty + 1e-9
+    assert checked > 100
