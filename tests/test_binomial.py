@@ -42,7 +42,7 @@ def test_two_step_american_put_by_hand():
     """S = K = 100, T = 1, r = 5%, q = 0, sigma = 20%, with every node written out."""
     u = math.exp(0.2 * math.sqrt(0.5))  # 1.151910
     d = 1 / u  # 0.868123
-    p = (math.exp(0.025) - d) / (u - d)  # 0.553905
+    p = (math.exp(0.025) - d) / (u - d)  # 0.553908
     df = math.exp(-0.025)
     # Expiry: up-up pays 0; up-down returns to 100 and pays 0; down-down pays 100 - 75.36.
     down_down = 100 - 100 * d * d
