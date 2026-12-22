@@ -1,5 +1,5 @@
 import { post } from "../api.js";
-import { axis, colour, layout, lines, mount, tip, tooltip, whiskers } from "../charts.js";
+import { REFERENCE, axis, colour, layout, lines, mount, tip, tooltip, whiskers } from "../charts.js";
 import { h } from "../dom.js";
 import { fixed, integer, plain, price, priceExact, signed, signedPercent } from "../format.js";
 import { choice, key, keyValues, legend, message, numberField, panel, readAll, slot, table, warnings } from "../ui.js";
@@ -111,7 +111,7 @@ function checks(data) {
     ["Lower no-arbitrage bound", price(data.bounds.lower)],
     ["Upper no-arbitrage bound", price(data.bounds.upper)],
     ["Put–call parity gap", fixed(data.parity_gap, 4)],
-    mc && ["Paths paying off", mc.plain.positive_payoffs === null ? "–" : `${integer(mc.plain.positive_payoffs)} of ${integer(mc.plain.paths)}`],
+    mc && ["Paths paying off, plain", integer(mc.plain.positive_payoffs)],
     mc && ["Variance, plain / antithetic", mc.variance_ratio === null ? "–" : `${fixed(mc.variance_ratio, 2)} times`],
     mc && ["Random seed", plain(mc.seed)],
   ]);
@@ -182,7 +182,7 @@ function drawEstimates(el, data) {
       {
         type: "scatter", symbolSize: 10,
         data: usable.map((r) => ({ value: [r[1], rows.indexOf(r)], itemStyle: { color: colour(r[2]) } })),
-        markLine: data.benchmark === null ? undefined : { silent: true, symbol: "none", lineStyle: { color: colour("--c-bsm"), type: "dotted", width: 1 }, label: { show: false }, data: [{ xAxis: data.benchmark }] },
+        markLine: data.benchmark === null ? undefined : { ...REFERENCE, lineStyle: { color: colour("--c-bsm"), type: "dotted", width: 1 }, label: { show: false }, data: [{ xAxis: data.benchmark }] },
       },
       ...intervals.map(([r, i]) => whiskers([[i, r[3].ci_low, r[3].ci_high]], r[2], "x")),
     ],

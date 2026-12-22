@@ -161,6 +161,27 @@ def test_displayed_prices_are_the_api_values(dashboard):
     expect(dashboard.row("Monte Carlo, plain")).to_contain_text(f"{plain['standard_error']:.6f}")
 
 
+def test_reference_lines_are_drawn_at_the_exact_value(dashboard):
+    dashboard.open("pricing")
+    dashboard.fill(strike=180)  # worth 0.0286, which must not be drawn at 0.03
+    dashboard.calculate()
+    exact = dashboard.replies["price"].json()["benchmark"]
+    drawn = dashboard.page.evaluate(
+        """() => {
+          const chart = echarts.getInstanceByDom(document.querySelector('#estimates'));
+          const lines = [];
+          chart.getZr().storage.getDisplayList().forEach(s => {
+            if (s.type === 'ec-line' || s.shape?.x1 !== undefined) {
+              if (s.shape.x1 === s.shape.x2 && s.style.lineDash) lines.push(s.shape.x1);
+            }
+          });
+          return lines.map(x => chart.convertFromPixel({xAxisIndex: 0}, x));
+        }"""
+    )
+    # Grid lines are in the list too; none of them is this close to the price.
+    assert min(abs(x - exact) for x in drawn) < 1e-5
+
+
 def test_american_exercise_switches_off_the_european_methods(dashboard):
     dashboard.open("pricing")
     boxes = {

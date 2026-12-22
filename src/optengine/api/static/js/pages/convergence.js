@@ -1,5 +1,5 @@
 import { post } from "../api.js";
-import { axis, colour, layout, lines, mount, tip, tooltip, whiskers } from "../charts.js";
+import { REFERENCE, axis, colour, layout, lines, mount, tip, tooltip, whiskers } from "../charts.js";
 import { h } from "../dom.js";
 import { fixed, integer, priceExact, signed, tick } from "../format.js";
 import { choice, legend, message, numberField, panel, slot, warnings } from "../ui.js";
@@ -89,7 +89,7 @@ function showSimulation(el, data) {
       return tip(`${integer(data.paths[i])} paths (± one standard error)`, [row("Plain", data.plain[i], "--c-mc"), row("Antithetic", data.antithetic[i], "--c-anti"), ["Black–Scholes", priceExact(data.benchmark), colour("--c-bsm")]]);
     }, { trigger: "axis", axisPointer: { type: "line", lineStyle: { color: colour("--text-muted") } } }),
     series: [
-      { ...dots("Plain", data.plain, "--c-mc", -5), markLine: { silent: true, symbol: "none", lineStyle: { color: colour("--c-bsm"), width: 1.5, type: "solid" }, label: { show: false }, data: [{ yAxis: data.benchmark }] } },
+      { ...dots("Plain", data.plain, "--c-mc", -5), markLine: { ...REFERENCE, lineStyle: { color: colour("--c-bsm"), width: 1.5, type: "solid" }, label: { show: false }, data: [{ yAxis: data.benchmark }] } },
       dots("Antithetic", data.antithetic, "--c-anti", 5),
       whiskers(bars(data.plain), "--c-mc", "y", -5),
       whiskers(bars(data.antithetic), "--c-anti", "y", 5),

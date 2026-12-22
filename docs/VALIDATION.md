@@ -123,7 +123,9 @@ All tests use synthetic tables and make no network call; the suite blocks socket
 - European methods are switched off for American options. Invalid inputs are marked and not sent.
 - Warnings, undefined Greeks, a refused tree, a stopped server, and good and bad CSV files are each shown correctly.
 
-Overlapping labels are not detected automatically. The screenshots were inspected by eye.
+- Reference lines are drawn at the exact value. The chart library rounds them to two decimals by default, which once put a benchmark of 0.0286 at 0.03.
+
+Overlapping labels are not detected automatically. The [screenshots](screenshots/) were inspected by eye.
 
 ## 4. Experiments (M4)
 

@@ -1,5 +1,5 @@
 import { post } from "../api.js";
-import { colour, lines } from "../charts.js";
+import { REFERENCE, colour, lines } from "../charts.js";
 import { h } from "../dom.js";
 import { fixed, percent, price } from "../format.js";
 import { keyValues, numberField, panel, readAll, slot, warnings } from "../ui.js";
@@ -63,7 +63,7 @@ function draw(el, { result, curve, observed, kind }) {
   const line = instance.getOption().series[0].markLine?.data ?? [];
   instance.setOption({
     yAxis: { max: (range) => Math.max(range.max, observed) },
-    series: [{ markLine: { silent: true, symbol: "none", lineStyle: { color: colour("--text-muted"), type: "dotted" }, label: { color: colour("--text-muted") },
+    series: [{ markLine: { ...REFERENCE, lineStyle: { color: colour("--text-muted"), type: "dotted" }, label: { color: colour("--text-muted") },
       data: [...line, { yAxis: observed, label: { position: "insideEndTop", formatter: `Observed ${fixed(observed, 4)}` } }] } }],
   });
 }

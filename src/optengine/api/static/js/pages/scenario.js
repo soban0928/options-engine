@@ -1,5 +1,5 @@
 import { post } from "../api.js";
-import { axis, colour, layout, mount, tip, tooltip } from "../charts.js";
+import { REFERENCE, axis, colour, layout, mount, tip, tooltip } from "../charts.js";
 import { h } from "../dom.js";
 import { integer, plain, price, signed } from "../format.js";
 import { choice, keyValues, message, numberField, panel, readAll, slot, warnings } from "../ui.js";
@@ -65,7 +65,7 @@ function draw(el, data, request) {
     tooltip: tooltip((p) => tip(p.name, [["Contribution", signed(p.value, 6)]]), { trigger: "item" }),
     series: [{
       type: "bar", barWidth: 16,
-      markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: colour("--border-strong"), type: "solid" }, data: [{ xAxis: 0 }] },
+      markLine: { ...REFERENCE, label: { show: false }, lineStyle: { color: colour("--border-strong"), type: "solid" }, data: [{ xAxis: 0 }] },
       data: TERMS.map(([id]) => ({ value: parts[id], itemStyle: { color: id === "residual" ? colour("--c-theory") : colour(parts[id] < 0 ? "--c-loss" : "--c-gain") },
         label: { show: true, position: parts[id] < 0 ? "left" : "right", formatter: signed(parts[id], 4), color: colour("--text"), fontFamily: colour("--font-sans"), fontSize: 12 } })),
     }],

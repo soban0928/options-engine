@@ -3,6 +3,8 @@ import { h } from "./dom.js";
 import { tick } from "./format.js";
 
 export const colour = (token) => getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+/** Reference lines. ECharts rounds their position to two decimals unless told otherwise. */
+export const REFERENCE = { silent: true, symbol: "none", precision: 15 };
 const observers = new WeakMap();
 
 export function mount(el, option) {
@@ -41,7 +43,7 @@ export function axis(which, { name, type = "value", min, max, format = tick, dat
   };
 }
 
-export const layout = (extra = {}) => ({ left: 8, right: 18, top: 34, bottom: 26, containLabel: true, ...extra });
+export const layout = (extra = {}) => ({ left: 8, right: 26, top: 34, bottom: 26, containLabel: true, ...extra });
 
 export function tooltip(format, extra = {}) {
   return {
@@ -62,7 +64,7 @@ export function verticals(marks, low, high) {
   const near = marks.length === 2 && Math.abs(marks[0].value - marks[1].value) < 0.12 * (high - low);
   const joined = marks.map((m) => m.label).join(", ");
   return {
-    silent: true, symbol: "none", animation: false,
+    ...REFERENCE, animation: false,
     lineStyle: { color: colour("--text-muted"), type: "dotted", width: 1 },
     label: { ...font(), position: "end", distance: 4 },
     data: marks.map((m, i) => ({ xAxis: m.value, label: { show: !(near && i), formatter: near ? joined : m.label } })),
