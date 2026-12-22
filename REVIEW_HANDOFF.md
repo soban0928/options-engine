@@ -1,8 +1,8 @@
 # Final review handoff: Milestones 0 to 6
 
 - **Date:** 2026-12-22
-- **State:** all milestones complete. The independent source review is done and its two defects are fixed. **Stopped for approval before the first push.**
-- **Repository:** local only, branch `main`, no remote. Nothing has been published.
+- **State:** all milestones complete. The independent source review is done and its two defects are fixed. Published on 2026-12-22 with the owner's approval.
+- **Repository:** [soban0928/options-engine](https://github.com/soban0928/options-engine), branch `main`.
 
 ## 1. Commits
 
@@ -16,7 +16,8 @@
 | `4e4ecb7` | M5: API and dashboard |
 | `cf1b50c`, `3f132c3` | M6: release preparation; and handoff |
 | `bd6cd2f` | **Fixes from the independent review** |
-| The commit containing this file | This handoff |
+| `6919178` | Handoff after the independent review: the first published commit |
+| The commit containing this file | Records publication and the first CI result |
 
 Every hash changed when the commit email was replaced (section 9). Files, dates and messages did not. Older versions of this file quote hashes that no longer exist.
 
@@ -65,7 +66,7 @@ Open http://127.0.0.1:8000. Other commands:
 | Risk scenarios and attribution | Done |
 | One-command validation report | Done |
 | FastAPI service and five-page dashboard | Done |
-| CI configuration for Python 3.11 and 3.12 | Written, **never run on GitHub** |
+| CI configuration for Python 3.11 and 3.12 | Done. The [first run](https://github.com/soban0928/options-engine/actions/runs/51182670591), on commit `6919178`, passed on both versions |
 
 ## 4. Tests
 
@@ -188,7 +189,6 @@ Every commit now uses the owner's GitHub no-reply address, and this repository i
 
 ## 12. Unresolved
 
-- CI has not run on GitHub. The first push will show whether it passes there.
 - Permission from Yahoo has not been established, so the adapter stays locked and unverified.
 - No known defects. Both review findings are closed.
 
@@ -220,4 +220,4 @@ Every commit now uses the owner's GitHub no-reply address, and this repository i
 4. The findings at the top of the [validation report](docs/validation/REPORT.md).
 5. Sections 9 to 12 above.
 
-**Nothing has been pushed. Publishing waits for the owner's approval.**
+**Published on 2026-12-22, after the independent review and the owner's approval.**
