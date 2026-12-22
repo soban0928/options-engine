@@ -132,6 +132,8 @@ Low volatility with a large carry breaks this. For σ = 1%, r = 10%, q = 0, T = 
 
 **Overflow.** The highest terminal spot is `S e^(σ√(TN))`. With σ = 5, T = 30 and N = 5,000 the exponent is about 1,936, beyond the double-precision limit near 709. The engine refuses when `ln(S) + σ√(TN) > 700`.
 
+**Underflow.** For an extremely small expiry, such as 10⁻³²⁰ days, `T/N` or `σ√(T/N)` rounds to exactly zero. Then `u = d = 1` and the probability is zero divided by zero, so the engine refuses. Expiry of exactly zero is different: it has an exact answer, the payoff.
+
 **Zero volatility** makes u = d, so p is undefined. The tree function returns the closed limits of section 5. At very low but positive volatility, an American tree can exercise only at its own time steps, so it can fall below the exact lower bound; the gap closes as N grows. The gap is usually small because the probability check already refuses most low-volatility trees, but with very few steps it can be large: one case with N = 1 fell short by 2.2 on a spot of 100. `price_with_warnings` returns the price as computed together with a warning.
 
 **Convergence.** The European error is of order 1/N but not smooth: it oscillates with N because the strike moves relative to the terminal nodes. At the money with S = K = 100, T = 1, r = 5%, σ = 20%, the error is about −2.0/N for even N and +1.75/N for odd N. A fitted order therefore uses even and odd N separately, or an error envelope.

@@ -242,6 +242,22 @@ def test_overflow_is_refused():
         price(Contract(CALL, 100, 1), Market(100, 0.05), 1e-200, 500)
 
 
+@pytest.mark.parametrize("style", STYLES)
+@pytest.mark.parametrize("expiry, volatility", [(1e-320 / 365, 0.2), (1e-200, 1e-223)])
+def test_a_time_step_too_small_to_represent_is_refused(style, expiry, volatility):
+    # One case underflows in expiry / steps, the other in volatility * sqrt(dt).
+    contract = Contract(CALL, 100, expiry, style)
+    with pytest.raises(NumericalLimitError, match="too small for a binomial tree"):
+        price(contract, Market(100, 0.05), volatility, 500)
+
+
+@pytest.mark.parametrize("style", STYLES)
+def test_very_small_expiries_that_can_be_represented_still_price(style):
+    for expiry in (1e-300, 1e-100, 1e-20):
+        value = price(Contract(PUT, 105, expiry, style), Market(100, 0.05), 0.2, 500)
+        assert value == pytest.approx(5.0, abs=1e-8)
+
+
 @pytest.mark.parametrize("steps", [0, -1, 10.0, True])
 def test_invalid_steps(steps):
     with pytest.raises(InvalidInputError, match="steps"):

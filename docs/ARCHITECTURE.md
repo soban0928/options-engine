@@ -91,7 +91,7 @@ scenarios.evaluate(contract, market, volatility, quantity, shock, steps=500) -> 
 
 **Why scalar pricing.** One option per call keeps the code close to the equations. NumPy is used where the arrays are large: across tree nodes and Monte Carlo draws. A scratch prototype priced 1,000 BSM options in about 0.5 ms with a loop, which is ample for curves and grids.
 
-**Errors.** `InvalidInputError(field, message)` covers bad values and `NumericalLimitError` covers invalid tree probabilities and overflow, and `UndefinedGreeksError` covers Greeks at expiry or zero volatility. All derive from `ValueError`. An implied-volatility failure is an expected outcome, so it is a returned status, not an exception.
+**Errors.** `InvalidInputError(field, message)` covers bad values and `NumericalLimitError` covers invalid tree probabilities, overflow and underflow, and `UndefinedGreeksError` covers Greeks at expiry or zero volatility. All derive from `ValueError`. An implied-volatility failure is an expected outcome, so it is a returned status, not an exception.
 
 ## 4. Dependencies
 

@@ -45,7 +45,7 @@ One inspection does not prove reliability over time. The source is unofficial an
 
 ## 5. Processing rules
 
-**CSV format.** Columns use yfinance names. `contractSymbol`, `strike`, `bid` and `ask` are required. `quoteTime`, `lastTradeDate`, `lastPrice`, `volume`, `openInterest`, `contractSize` and `currency` are optional. The spot price and the time the quotes apply to are given separately, with a time zone.
+**CSV format.** Columns use yfinance names. `contractSymbol`, `strike`, `bid` and `ask` are required. `quoteTime`, `lastTradeDate`, `lastPrice`, `volume`, `openInterest`, `contractSize` and `currency` are optional. Any other column is ignored, including one that shares a name with a value the engine works out itself, such as `root` or `expiry`. The spot price and the time the quotes apply to are given separately, with a time zone.
 
 ```bash
 uv run optengine smile SPX --csv quotes.csv --spot 5000 --rate 0.04 --as-of 2027-01-04T15:00:00-05:00

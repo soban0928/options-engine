@@ -349,6 +349,29 @@ def test_unexpected_errors_reveal_nothing(client, monkeypatch):
     assert "secret" not in refused(client.post("/api/greeks", json=MARKET_INPUTS), 500)
 
 
+@pytest.mark.parametrize("expiry_days", [5e-324, 1e-320, 1e-310, 1e-160])
+@pytest.mark.parametrize("style", ["european", "american"])
+def test_extremely_small_expiries_never_cause_a_server_error(client, expiry_days, style):
+    body = MARKET_INPUTS | {"expiry_days": expiry_days, "kind": "put"}
+    data = ok(client.post("/api/price", json=body | {"style": style, "paths": 1_000}))
+    tree = data["binomial"]
+    assert (tree["price"] is None) == bool(tree["reason"])
+    if tree["price"] is not None:
+        assert tree["price"] == pytest.approx(5.0, abs=1e-9)  # strike 105, spot 100
+    if style == "european":  # the other methods are unaffected
+        assert data["black_scholes"]["price"] == pytest.approx(5.0, abs=1e-9)
+        ok(client.post("/api/convergence/tree", json=body))
+    scenario = client.post("/api/scenarios", json=body | {"style": style})
+    if scenario.status_code != 200:
+        assert "too small for a binomial tree" in refused(scenario)
+
+
+def test_an_expiry_too_small_for_the_tree_is_null_with_a_reason(client):
+    data = ok(client.post("/api/price", json=INPUTS | {"expiry_days": 1e-320}))
+    assert data["binomial"]["price"] is None and data["binomial"]["error"] is None
+    assert "too small for a binomial tree" in data["binomial"]["reason"]
+
+
 # ------------------------------------------------------------------ CSV
 
 
@@ -383,6 +406,22 @@ def test_bad_rows_are_counted_not_guessed(client):
     data = ok(client.post("/api/smile/csv", json=csv_body(client, csv_text=text)))
     assert data["quotes_usable"] == 0 and data["smiles"] == []
     assert data["rejection_counts"] == {"malformed_symbol": 1, "missing_quote": 1}
+
+
+@pytest.mark.parametrize("header", ["root", "expiry", "kind", "symbol_strike", "mid", "reason"])
+def test_csv_headers_that_match_internal_names_are_ignored(client, header):
+    body = csv_body(client)
+    first, *rows = body["csv_text"].splitlines()
+    body["csv_text"] = "\n".join([f"{first},{header}", *(f"{row},SPY" for row in rows)])
+    data = ok(client.post("/api/smile/csv", json=body))
+    assert data == ok(client.post("/api/smile/csv", json=csv_body(client)))
+
+
+def test_csv_with_every_reserved_header_at_once(client):
+    names = "root,expiry,kind,symbol_strike,settlement,years,mid,half_spread,reason"
+    text = f"contractSymbol,strike,bid,ask,{names}\nSPXW270115C05000000,5000,1,1.1{',x' * 9}\n"
+    data = ok(client.post("/api/smile/csv", json=csv_body(client, csv_text=text)))
+    assert data["quotes_usable"] == 1 and data["rejection_counts"] == {}
 
 
 def test_csv_settings_are_checked(client):

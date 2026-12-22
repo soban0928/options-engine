@@ -103,11 +103,13 @@ def _up_probability(expiry: float, market: Market, volatility: float, steps: int
     silently price a different model.
     """
     dt = expiry / steps
+    log_up = volatility * math.sqrt(dt)
+    if log_up == 0.0:  # underflow: u = d = 1, so the formula below would divide zero by zero
+        raise NumericalLimitError("expiry or volatility is too small for a binomial tree")
     needed = minimum_steps(expiry, market, volatility)
     probability = math.nan
     if steps >= needed:
         # expm1(x) = exp(x) - 1 keeps full precision when dt is small.
-        log_up = volatility * math.sqrt(dt)
         growth = math.expm1((market.rate - market.dividend_yield) * dt)
         down = math.expm1(-log_up)
         probability = (growth - down) / (math.expm1(log_up) - down)

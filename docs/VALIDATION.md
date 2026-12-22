@@ -68,7 +68,7 @@ Over a seeded grid of contracts, including negative rates and yields:
 - **Hand calculation:** a two-step American put, with every node written out in the test.
 - **American properties:** value ≥ European tree value and ≥ immediate exercise; equal to European for a call with q = 0, r ≥ 0; strictly greater for the B1 put, the B4 call and the B6 call.
 - **American symmetry:** `Call(S, K, r, q) = Put(K, S, q, r)`, within 10⁻⁹ for S and K near 100. The scratch difference was below 10⁻¹².
-- **Refusals:** an invalid probability, with the minimum N in the message, and overflow.
+- **Refusals:** an invalid probability, with the minimum N in the message, overflow, and a time step too small to represent.
 
 ### F. Monte Carlo (M2)
 - **Agreement:** `|estimate − BSM| ≤ 4 SE` for fixed seeds. A correct estimator exceeds this about once in 16,000 draws, and a fixed seed makes the outcome repeatable for given library versions.

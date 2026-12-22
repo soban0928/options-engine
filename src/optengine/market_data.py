@@ -149,7 +149,10 @@ def parse_symbols(symbols: pd.Series) -> pd.DataFrame:
 def clean(snapshot: ChainSnapshot, rules: QuoteFilter | None = None) -> CleanChain:
     """Add midpoints and split the chain into usable and rejected quotes."""
     rules = rules or QuoteFilter()
-    table = snapshot.quotes.reset_index(drop=True).copy()
+    # Other columns are dropped. One named "root", say, would clash with the root read from
+    # the contract symbol below.
+    known = [n for n in REQUIRED_COLUMNS + OPTIONAL_COLUMNS if n in snapshot.quotes.columns]
+    table = snapshot.quotes[known].reset_index(drop=True)
     for name in OPTIONAL_COLUMNS:
         if name not in table.columns:
             table[name] = pd.NA

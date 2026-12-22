@@ -86,6 +86,20 @@ def test_no_row_is_lost():
     assert sum(chain.rejection_counts.values()) == len(chain.rejected)
 
 
+DERIVED = ["root", "expiry", "kind", "symbol_strike", "settlement", "years", "mid"]
+DERIVED += ["half_spread", "reason"]
+
+
+@pytest.mark.parametrize("name", [*DERIVED, "impliedVolatility", "an unknown column"])
+@pytest.mark.parametrize("value", ["SPY", 1.0, None])
+def test_extra_columns_are_ignored_even_if_they_share_an_internal_name(name, value):
+    rows = [GOOD, GOOD | {"contractSymbol": "rubbish"}]
+    expected = clean(snapshot(rows))
+    chain = clean(snapshot([row | {name: value} for row in rows]))
+    pd.testing.assert_frame_equal(chain.quotes, expected.quotes)
+    pd.testing.assert_frame_equal(chain.rejected, expected.rejected)
+
+
 def test_last_price_and_volume_never_affect_a_quote():
     odd = GOOD | {"lastPrice": 5.0, "volume": np.nan, "lastTradeDate": "2026-12-01T15:00:00Z"}
     chain = clean(snapshot([odd]))
