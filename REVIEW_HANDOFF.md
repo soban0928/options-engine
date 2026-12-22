@@ -50,10 +50,10 @@ Full tables: [VALIDATION.md](docs/VALIDATION.md) section 6.
 |---|---|---|
 | Tests | 220 passed | 220 passed |
 | NumPy / SciPy | 2.5.5 / 1.18.1 | 2.4.6 / 1.17.1 |
-| Line and branch coverage | 100% | not measured |
+| Line and branch coverage | 100% | 100% |
 | Ruff lint and format | pass | same source |
 
-- 101 tests cover M1 and 119 cover M2. The suite takes about 5 seconds.
+- 101 tests cover M1 and 119 cover M2. The suite takes about 5 seconds. It also passes from a clean clone on both versions, installed from the lockfile.
 - NumPy warnings are treated as errors.
 - 36 deliberate bugs were planted in a scratch copy, and the tests caught all 36.
 - Continuous integration is planned for M6 and has not run.
@@ -119,7 +119,7 @@ No third-party files are bundled yet, so no notices are needed until M5.
 
 ## 10. Suggested review order
 
-1. `bounds.py`, then `black_scholes.py` (about 300 lines together).
+1. `bounds.py`, then `black_scholes.py` (about 220 lines together).
 2. The two-step put in `tests/test_binomial.py`, then `binomial.py`.
 3. `monte_carlo.py`, especially the antithetic standard error.
 4. VALIDATION section 6.
