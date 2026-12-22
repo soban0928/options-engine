@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments and tool caches
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Downloaded market data: never committed (docs/MARKET_DATA.md)
+/data/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

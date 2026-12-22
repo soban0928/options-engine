@@ -1,0 +1,137 @@
+# Validation plan
+
+**Status:** approved plan. The reference values and measured errors below come from throwaway scratch calculations on 2026-12-22, used only to choose sound benchmarks and tolerances. M4 replaces the measured errors with engine results.
+
+## 1. Principles
+
+1. **Compare against something independent.** A formula copied into its own test proves nothing.
+2. **Give every tolerance a reason:** rounding, truncation or sampling error.
+3. **Separate numerics from model.** These tests show that BSM is solved correctly, not that BSM is true.
+4. **Fixed seeds, wide statistical limits.** No test requires one particular confidence interval to contain the true price.
+5. **Report failures and limits** alongside successes.
+
+## 2. Reference values
+
+| Case | S | K | T | r | q | σ | Call | Put |
+|---|---|---|---|---|---|---|---|---|
+| B1 at the money | 100 | 100 | 1 | 5% | 0 | 20% | 10.450583572186 | 5.573526022257 |
+| B2 half a year, 10% rate | 42 | 40 | 0.5 | 10% | 0 | 20% | 4.759422392872 | 0.808599372900 |
+| B3 with dividends | 100 | 105 | 0.75 | 4% | 2% | 25% | 7.049872663280 | 10.435459725567 |
+| B4 q > r | 100 | 80 | 2 | 3% | 6% | 35% | 23.550338198680 | 10.199457213704 |
+| B5 far out of the money | 100 | 130 | 0.25 | 1% | 0 | 15% | 0.000573724286 | 29.675979635956 |
+| B6 negative rate | 100 | 100 | 1 | −1% | 0 | 20% | 7.513058243602 | 8.518074952019 |
+
+**How they were obtained.** The closed formula in 50-digit decimal arithmetic with a series for N(x), checked against numerical integration of the discounted payoff over the normal density. The integration does not use the BSM formula. The two agreed to better than 10⁻¹⁴.
+
+**American references** (CRR, average of N = 10,000 and 10,001):
+
+| Contract | Price | European price |
+|---|---|---|
+| B1 put | 6.0904 | 5.5735 |
+| B3 put | 10.6763 | 10.4355 |
+| B4 call | 25.6223 | 23.5503 |
+| S = K = 50, T = 5/12, r = 10%, q = 0, σ = 40%, put | 4.2842 | 4.0760 |
+
+These come from the same algorithm as the engine, so they are regression values, not independent proof. Group E adds independent checks.
+
+## 3. Test groups
+
+### A. Inputs and conventions (M1)
+- Each invalid value (negative, NaN, infinite, zero spot, wrong enum) is rejected with its field name.
+- T = 0 returns the payoff; σ = 0 returns the limits of MATHEMATICS section 5, including the interior-time American case worth 25.
+- Prices approach those limits as T and σ shrink.
+
+### B. BSM price (M1)
+- Reference values within **10⁻¹⁰** absolute. The scratch double-precision error was at most 3.2 × 10⁻¹⁴.
+- Agreement with numerical integration within 10⁻¹⁰.
+- Homogeneity: scaling S and K by λ scales the price by λ.
+
+### C. Arbitrage and shape (M1)
+Over a seeded grid of contracts, including negative rates and yields:
+- parity gap ≤ 10⁻¹² × max(S, K);
+- prices inside the bounds, with the same slack;
+- monotone in S, K, σ, r and q in the directions of MATHEMATICS section 5, and convex in K;
+- **no** general test that European prices rise with T, because that is false. Two counterexamples are tested instead: a deep in-the-money put, and a deep in-the-money call with a high dividend yield.
+
+### D. Greeks (M1)
+- Central finite differences of the price, within **10⁻⁵** absolute on B1 to B6. Relative step 10⁻⁴ for Delta, absolute 10⁻⁴ for Vega, Theta and Rho, relative 10⁻³ for Gamma. The worst scratch error was 2 × 10⁻⁶.
+- Step size matters: on B3, reducing Gamma's relative step from 10⁻⁴ to 10⁻⁶ raised its relative error from 10⁻⁸ to 10⁻⁴, because rounding error grows like ε/h².
+- The pricing equation residual is near zero, and `Delta_call − Delta_put = e^(−qT)`.
+- Signs, reporting units and the refusal at T = 0 or σ = 0.
+
+### E. Binomial tree (M2)
+- **European convergence:** on B1 to B6, `N × |error| ≤ 5` for representative N from 50 to 2,000, odd and even. The scratch maximum was 4.22 (B4, N = 123). The bound applies to these cases only.
+- **Order:** the fitted slope of log error against log N on B1, even N only, lies between −1.1 and −0.9.
+- **No test that error falls at every step.** It does not.
+- **Independent implementation:** a plain recursive tree written in the test agrees for N ≤ 10, European and American.
+- **Hand calculation:** a two-step American put, with every node written out in the test.
+- **American properties:** value ≥ European tree value and ≥ immediate exercise; equal to European for a call with q = 0, r ≥ 0; strictly greater for the B1 put, the B4 call and the B6 call.
+- **American symmetry:** `Call(S, K, r, q) = Put(K, S, q, r)`, within 10⁻⁹ for S and K near 100. The scratch difference was below 10⁻¹².
+- **Refusals:** an invalid probability, with the minimum N in the message, and overflow.
+
+### F. Monte Carlo (M2)
+- **Agreement:** `|estimate − BSM| ≤ 4 SE` for fixed seeds. A correct estimator exceeds this about once in 16,000 draws, and a fixed seed makes the outcome repeatable for given library versions.
+- **Drift check:** the discounted mean of S_T matches `S e^(−qT)` within 4 SE. This catches a missing −σ²/2.
+- **Coverage:** 2,000 independent 95% intervals with n = 10,000 cover the price between 93% and 97% of the time. The sampling error of the coverage is about 0.5 points; the scratch runs gave 95.3% (plain) and 94.6% (antithetic).
+- **Honest standard error:** the spread of 500 estimates matches the mean reported SE within 15%, for both methods.
+- **Variance reduction:** a ratio above 1.5 on B1. No test claims a gain far out of the money.
+- **Reproducibility:** same seed, same result; different seed, different result. No stored random values.
+- **Rare payoffs:** S = 100, K = 200 raises the warning and returns no interval.
+
+### G. Implied volatility (M3)
+- **Round trip:** σ recovered within 10⁻⁸ where vega ≥ 1.
+- Where vega is smaller, test the **repriced value** instead, and that the warning appears.
+- Every status in MATHEMATICS section 8 has a test, including prices exactly on and just outside a bound.
+- Prices rounded to the cent recover σ within the reported price sensitivity, with a small allowance for curvature.
+- Brent agrees with a simple bisection written in the test.
+
+### H. Scenarios (M3)
+- Zero shock gives zero profit or loss. Long and short positions are exact opposites.
+- Attribution terms plus the residual equal the full revaluation.
+- With small spot shocks alone, halving the shock cuts the residual by about eight, because the leading omitted term is third order.
+- Shocks giving negative volatility or time are rejected.
+
+### J. Market data and smiles (M3)
+All tests use synthetic tables built in the test suite and make no network call. The download function is replaced by a fake that returns those tables or raises an error.
+- **Every rejection reason** has a row that triggers it, and the counts add up to the input size.
+- Midpoints are exact; the last price is never used; missing volume stays missing.
+- **Known smile recovered.** Prices generated from a chosen volatility for each strike, then rounded to a cent, return that smile within the reported price sensitivity.
+- The parity forward recovers the forward used to generate the prices.
+- AM and PM roots at one expiry stay separate, with different times to expiry.
+- SPY results carry the approximation label. SPX requests never return SPY data, or the reverse.
+- Network failure, rate limit, empty chain, missing columns and an unknown expiry each give their own error.
+- One optional live check, excluded from the default run and from CI, inspects structure only and stores nothing.
+
+### I. API and dashboard (M5)
+- API results equal direct engine calls after unit conversion. Limits and error messages are tested.
+- No NaN or infinity in any response.
+- Scripts contain none of the forbidden mathematical calls and no external URLs.
+- A documented manual browser check at three widths, offline, with no console errors.
+
+## 4. Experiments (M4)
+
+| Experiment | Measures | Presentation |
+|---|---|---|
+| Tree convergence | Signed error against N, odd and even; at, in and out of the money | Log–log error, plus N × error |
+| Monte Carlo convergence | Root-mean-square error over 200 independent seeds against n | Log–log, with an n^(−1/2) guide |
+| Variance reduction | Plain and antithetic at equal n, by moneyness | Table of ratios |
+| Cost and accuracy | Median run time of at least 7 repeats after a warm-up, against error | Table and scatter, with machine and versions |
+
+One Monte Carlo run is a random path, so convergence is judged on root-mean-square error over many seeds. A scratch run on B1 gave:
+
+| n | Plain | Antithetic |
+|---|---|---|
+| 1,000 | 0.469 | 0.315 |
+| 4,000 | 0.224 | 0.151 |
+| 16,000 | 0.109 | 0.084 |
+| 64,000 | 0.056 | 0.041 |
+| 256,000 | 0.029 | 0.020 |
+
+**Fair wording.** For a European option in this model, the closed formula is both faster and more accurate than the tree and Monte Carlo. The numerical methods earn their place when no formula exists, such as American exercise for the tree. The project will not claim more than that.
+
+## 5. What this validation cannot show
+
+- That BSM prices match any market.
+- That constant volatility, a continuous dividend yield or frictionless trading are realistic.
+- That American prices are exact: no closed formula exists, so confidence comes from convergence, symmetry and limiting cases.
+- That results are bit-identical on other machines or library versions.
