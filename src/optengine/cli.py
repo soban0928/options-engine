@@ -1,4 +1,4 @@
-"""Command line: ``optengine smile`` prints volatility smiles from a CSV or synthetic chain."""
+"""Command line: ``optengine smile`` prints smiles, ``optengine validate`` writes the report."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 from datetime import datetime
+from pathlib import Path
 
 from optengine import __version__, synthetic
 from optengine.inputs import InvalidInputError
@@ -39,6 +40,10 @@ def _parser() -> argparse.ArgumentParser:
     smile.add_argument("--rate", type=float, help="continuous annual rate as a decimal")
     smile.add_argument("--dividend-yield", type=float, help="decimal; required for SPY only")
     smile.set_defaults(run=_smile)
+
+    validate = commands.add_parser("validate", help="run every experiment and write the report")
+    validate.add_argument("--output", type=Path, default=Path("docs/validation"))
+    validate.set_defaults(run=_validate)
     return parser
 
 
@@ -57,6 +62,19 @@ def _smile(options: argparse.Namespace) -> int:
             dividend_yield = synthetic.DIVIDEND_YIELD
     _print(build_smiles(clean(snapshot), rate, dividend_yield))
     return 0
+
+
+def _validate(options: argparse.Namespace) -> int:
+    from optengine.validation import report
+
+    sections = report.run()
+    for section in sections:
+        for check in section.checks:
+            status = "pass" if check.passed else "FAIL"
+            print(f"{status}  {section.title}: {check.name} = {check.measured:.4g} ({check.limit})")
+    markdown, data = report.write(sections, options.output)
+    print(f"Wrote {markdown} and {data}")
+    return 0 if report.all_passed(sections) else 1
 
 
 def _print(result: SmileSet) -> None:

@@ -2,7 +2,7 @@
 
 The Black-Scholes equation is solved backwards in time on a grid in x = ln(S) with an
 implicit scheme. After each step the value is raised to the exercise value wherever
-exercising is better. Used only as a test reference.
+exercising is better. Used only as a reference for validation.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import math
 import numpy as np
 from scipy.linalg import solve_banded
 
-from optengine import Contract, Market
+from optengine.inputs import Contract, Market
 
 
 def american_price(

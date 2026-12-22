@@ -4,38 +4,17 @@ import pytest
 
 from optengine import Contract, InvalidInputError, Market, NumericalLimitError
 from optengine.black_scholes import UndefinedGreeksError, greeks, price
+from optengine.validation.experiments import finite_difference_greeks
 from tests.reference import AMERICAN, BY_NAME, CALL, CASES, PUT, random_inputs
 
 KINDS = [CALL, PUT]
 
 
-def finite_differences(contract, market, volatility):
-    """Central differences of the price, independent of the Greek formulas.
-
-    Steps balance truncation error, about h^2, against rounding error, about eps/h for a
-    first derivative and eps/h^2 for Gamma, which therefore needs a larger step.
-    """
-    s, r, q = market.spot, market.rate, market.dividend_yield
-    k, t = contract.strike, contract.expiry
-
-    def value(spot=s, rate=r, expiry=t, vol=volatility):
-        return price(Contract(contract.kind, k, expiry), Market(spot, rate, q), vol)
-
-    h, ds, dg = 1e-4, 1e-4 * s, 1e-3 * s
-    return {
-        "delta": (value(spot=s + ds) - value(spot=s - ds)) / (2 * ds),
-        "gamma": (value(spot=s + dg) - 2 * value() + value(spot=s - dg)) / dg**2,
-        "vega": (value(vol=volatility + h) - value(vol=volatility - h)) / (2 * h),
-        "theta": -(value(expiry=t + h) - value(expiry=t - h)) / (2 * h),
-        "rho": (value(rate=r + h) - value(rate=r - h)) / (2 * h),
-    }
-
-
 @pytest.mark.parametrize("kind", KINDS)
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c.name)
-def test_greeks_match_finite_differences(case, kind):
+def test_greeks_match_finite_difference_greeks(case, kind):
     result = greeks(case.contract(kind), case.market, case.volatility)
-    expected = finite_differences(case.contract(kind), case.market, case.volatility)
+    expected = finite_difference_greeks(case.contract(kind), case.market, case.volatility)
     for name, value in expected.items():
         assert getattr(result, name) == pytest.approx(value, abs=1e-5), name
 
@@ -43,7 +22,7 @@ def test_greeks_match_finite_differences(case, kind):
 def test_greeks_match_finite_differences_with_negative_rate_and_yield():
     contract, market = Contract(PUT, 95, 1.5), Market(100, -0.02, -0.03)
     result = greeks(contract, market, 0.3)
-    for name, value in finite_differences(contract, market, 0.3).items():
+    for name, value in finite_difference_greeks(contract, market, 0.3).items():
         assert getattr(result, name) == pytest.approx(value, abs=1e-5), name
 
 

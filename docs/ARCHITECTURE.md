@@ -10,7 +10,7 @@ browser (vanilla JS + bundled ECharts)     formats and draws only
         ▼
 api/app.py + api/schemas.py                percent ↔ decimal, days ↔ years, limits, error mapping
         ▼
-smile.py   scenarios.py   experiments.py   combine the pricing methods
+validation/   smile.py   scenarios.py      combine the pricing methods
         ▼          (smile.py also reads cleaned quotes from market_data.py)
         ▼
 black_scholes.py  binomial.py  monte_carlo.py  implied_vol.py
@@ -38,8 +38,12 @@ options-engine/
 │   ├── synthetic.py           invented chains with a known smile; the default data
 │   ├── smile.py               parity forwards, implied volatility by strike and expiry
 │   ├── scenarios.py           shocks, grid, attribution
-│   ├── experiments.py         convergence, variance reduction, timing
-│   ├── cli.py                 optengine serve | validate
+│   ├── validation/
+│   │   ├── references.py      benchmark contracts and stored prices, shared with the tests
+│   │   ├── finite_difference.py   independent American prices, shared with the tests
+│   │   ├── experiments.py     one function per report section
+│   │   └── report.py          writes docs/validation/REPORT.md and report.json
+│   ├── cli.py                 optengine smile | validate (serve in M5)
 │   └── api/
 │       ├── app.py, schemas.py
 │       └── static/            index.html, css/, js/, vendor/echarts-6.1.0/, fonts/
@@ -119,17 +123,17 @@ Local only, bound to 127.0.0.1. Calculations use POST with a JSON body. They are
 | `POST /api/scenarios` | Spot and volatility grid, plus attribution for European options |
 | `GET /api/smile/synthetic` | The default synthetic smile |
 | `POST /api/smile/csv` | Smiles from a CSV file the user supplies, with rejection counts, timestamps, source and warnings |
-| `GET /api/validation` | The stored validation report, with machine and versions |
+| `GET /api/validation` | The stored `report.json`, with machine and versions |
 
 - **Units.** Requests carry percentages and days in fields that say so (`volatility_pct`, `expiry_days`). Conversion happens once, in `schemas.py`.
 - **Errors.** Invalid fields and numerical limits return 422 with the field and a plain message. An unsolvable implied volatility returns 200 with its status, because it is a valid answer.
 - **Warnings are part of the result.** Every response that contains a price, volatility or scenario has a `warnings` list, passed on unchanged from the engine, and the page shows it beside the number. This covers rare payoffs and heavy tails in Monte Carlo, an American tree below its lower bound (`price_with_warnings`, not `price`), poorly identified implied volatility and the SPY approximation. A missing standard error is `null`, never 0.
 - **Market data failures** return 503 with a cause and never synthetic data in its place.
 - **No live endpoint.** The yfinance adapter is not exposed through the API or dashboard while permission is unresolved. Uploaded quotes stay in memory and are not written to disk.
-- **JSON.** NaN and infinity are never sent. Undefined values are `null` with a reason.
+- **JSON.** NaN and infinity are never sent. Undefined values are `null` with a reason. This includes an implied-volatility uncertainty with no finite limit.
 - **Work limits.** N ≤ 5,000, n ≤ 1,000,000 and at most 21 × 15 grid cells. Grid trees are limited to 500 steps. A convergence request is limited to N ≤ 1,000 and total work of 5,000,000 payoffs.
 
-**Scratch timings that set these limits** (prototype on this laptop, single runs, to be replaced in M4):
+**Scratch timings that set these limits** (early prototype, single runs). The engine is faster: the validation report has current figures for 500 steps and 100,000 paths.
 
 | Calculation | Time |
 |---|---|

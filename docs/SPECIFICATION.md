@@ -95,7 +95,7 @@ Each milestone ends with an updated `REVIEW_HANDOFF.md` and a stop for owner rev
 | **M1** BSM and Greeks | Package skeleton, inputs, bounds, BSM, Greeks | Validation groups A to D pass; invalid inputs are rejected by name |
 | **M2** Tree and Monte Carlo | `binomial.py`, `monte_carlo.py` | Groups E and F pass; an invalid tree is refused with its minimum N; the antithetic standard error uses pair averages |
 | **M3** Implied volatility, market data and risk | `implied_vol.py`, `market_data.py`, `smile.py`, `scenarios.py`, synthetic chain fixtures | Groups G, H and J pass; every solver status and quote-rejection reason has a test; the whole suite passes offline; SPY and SPX are never mixed; attribution terms and residual sum to the full revaluation |
-| **M4** Validation experiments | `experiments.py`, the `validate` command, results in VALIDATION.md | One command regenerates the report; observed convergence orders are reported with their fit range; timings name the machine and versions |
+| **M4** Validation experiments | `validation/` package, the `validate` command, results in `docs/validation/` | One command regenerates the report; observed convergence orders are reported with their fit range; timings name the machine and versions |
 | **M5** API and dashboard | FastAPI app, five pages including volatility smiles | Group I passes; no pricing formula in JavaScript; pages usable at 1440, 1024 and 390 px; no console errors; works offline, with a clear message when market data is unavailable |
 | **M6** Release preparation | Final documents, CI file, licence, notices | A clean checkout passes on both Python versions; every number in the README is reproducible; nothing published without separate approval |
 

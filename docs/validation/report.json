@@ -1,0 +1,1902 @@
+{
+ "created": "2026-12-22",
+ "environment": {
+  "optengine": "0.1.0",
+  "Python": "3.12.16",
+  "NumPy": "2.5.5",
+  "SciPy": "1.18.1",
+  "pandas": "3.1.2",
+  "System": "Darwin 27.0.0, arm64"
+ },
+ "passed": true,
+ "sections": [
+  {
+   "title": "Black-Scholes reference accuracy",
+   "method": "Engine prices against stored prices from 50-digit arithmetic, which were confirmed by numerical integration of the payoff.",
+   "tables": [
+    {
+     "title": "Prices",
+     "columns": [
+      "Contract",
+      "Reference",
+      "Engine",
+      "Error"
+     ],
+     "formats": [
+      "",
+      ".12f",
+      ".12f",
+      "+.1e"
+     ],
+     "rows": [
+      [
+       "B1 call",
+       10.450583572186,
+       10.450583572185565,
+       -4.3520742565306136e-13
+      ],
+      [
+       "B1 put",
+       5.573526022257,
+       5.573526022256971,
+       -2.930988785010413e-14
+      ],
+      [
+       "B2 call",
+       4.759422392872,
+       4.759422392871532,
+       -4.68070027181966e-13
+      ],
+      [
+       "B2 put",
+       0.8085993729,
+       0.8085993729000922,
+       9.225953334635051e-14
+      ],
+      [
+       "B3 call",
+       7.04987266328,
+       7.049872663279942,
+       -5.861977570020827e-14
+      ],
+      [
+       "B3 put",
+       10.435459725567,
+       10.435459725567043,
+       4.263256414560601e-14
+      ],
+      [
+       "B4 call",
+       23.55033819868,
+       23.550338198680002,
+       3.552713678800501e-15
+      ],
+      [
+       "B4 put",
+       10.199457213704,
+       10.199457213704143,
+       1.438849039914203e-13
+      ],
+      [
+       "B5 call",
+       0.000573724286,
+       0.0005737242864957935,
+       4.957935104132893e-13
+      ],
+      [
+       "B5 put",
+       29.675979635956,
+       29.67597963595628,
+       2.8066438062523957e-13
+      ],
+      [
+       "B6 call",
+       7.513058243602,
+       7.513058243602444,
+       4.440892098500626e-13
+      ],
+      [
+       "B6 put",
+       8.518074952019,
+       8.518074952019234,
+       2.3447910280083306e-13
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Largest absolute error",
+     "measured": 4.957935104132893e-13,
+     "limit": "<= 1e-10",
+     "passed": true
+    }
+   ],
+   "findings": []
+  },
+  {
+   "title": "Analytical Greeks",
+   "method": "Raw Greeks against central finite differences of the price, for six contracts, calls and puts. The pricing-equation residual is Theta + 0.5 sigma^2 S^2 Gamma + (r - q) S Delta - r V.",
+   "tables": [
+    {
+     "title": "Raw Greeks",
+     "columns": [
+      "Contract",
+      "Delta",
+      "Gamma",
+      "Vega",
+      "Theta",
+      "Rho"
+     ],
+     "formats": [
+      "",
+      ".6f",
+      ".6f",
+      ".6f",
+      ".6f",
+      ".6f"
+     ],
+     "rows": [
+      [
+       "B1 call",
+       0.6368306511756191,
+       0.018762017345846895,
+       37.52403469169379,
+       -6.414027546438197,
+       53.232481545376345
+      ],
+      [
+       "B1 put",
+       -0.3631693488243809,
+       0.018762017345846895,
+       37.52403469169379,
+       -1.6578804239346265,
+       -41.89046090469506
+      ],
+      [
+       "B2 call",
+       0.779131290942669,
+       0.049962670405911846,
+       8.813415059602853,
+       -4.559092194592627,
+       13.982045913360283
+      ],
+      [
+       "B2 put",
+       -0.22086870905733103,
+       0.049962670405911846,
+       8.813415059602853,
+       -0.7541744965897708,
+       -5.0425425766539975
+      ],
+      [
+       "B3 call",
+       0.47377094986400925,
+       0.018131281909636626,
+       33.99615358056867,
+       -6.331572589958266,
+       30.245416742340733
+      ],
+      [
+       "B3 put",
+       -0.5113409897390534,
+       0.018131281909636626,
+       33.99615358056867,
+       -4.225925228260657,
+       -46.17716902460428
+      ],
+      [
+       "B4 call",
+       0.6368618207373995,
+       0.006051948714491934,
+       42.36364100144355,
+       -1.0897229794537107,
+       80.27168775011991
+      ],
+      [
+       "B4 put",
+       -0.2500586159797579,
+       0.006051948714491934,
+       42.36364100144355,
+       -4.15101071915446,
+       -70.41063762335988
+      ],
+      [
+       "B5 call",
+       0.00030474376681328307,
+       0.0001496473435130546,
+       0.05611775381739548,
+       -0.01713433266916697,
+       0.007475163098708128
+      ],
+      [
+       "B5 put",
+       -0.9996952562331867,
+       0.0001496473435130546,
+       0.05611775381739548,
+       1.279619726447531,
+       -32.41137631481874
+      ],
+      [
+       "B6 call",
+       0.5199388058383725,
+       0.0199221957047382,
+       39.8443914094764,
+       -3.539630917545292,
+       44.4808223402348
+      ],
+      [
+       "B6 put",
+       -0.4800611941616275,
+       0.0199221957047382,
+       39.8443914094764,
+       -4.54968108462946,
+       -56.52419436818199
+      ]
+     ]
+    },
+    {
+     "title": "Largest difference from finite differences",
+     "columns": [
+      "Delta",
+      "Gamma",
+      "Vega",
+      "Theta",
+      "Rho"
+     ],
+     "formats": [
+      ".1e",
+      ".1e",
+      ".1e",
+      ".1e",
+      ".1e"
+     ],
+     "rows": [
+      [
+       2.2522132936408923e-08,
+       3.683388284658751e-08,
+       4.5378121882322375e-07,
+       1.1597329319101846e-08,
+       2.217079284605461e-06
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Largest difference, any Greek",
+     "measured": 2.217079284605461e-06,
+     "limit": "<= 1e-05",
+     "passed": true
+    },
+    {
+     "name": "Largest pricing-equation residual",
+     "measured": 1.27675647831893e-15,
+     "limit": "<= 1e-11",
+     "passed": true
+    }
+   ],
+   "findings": []
+  },
+  {
+   "title": "Binomial convergence",
+   "method": "European call error, tree minus Black-Scholes. Even and odd step counts are fitted separately because the error oscillates between them.",
+   "tables": [
+    {
+     "title": "Signed error by step count",
+     "columns": [
+      "N",
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6"
+     ],
+     "formats": [
+      "d",
+      "+.6f",
+      "+.6f",
+      "+.6f",
+      "+.6f",
+      "+.6f",
+      "+.6f"
+     ],
+     "rows": [
+      [
+       50,
+       -0.03989203145349407,
+       0.0020879050739655014,
+       0.01151020246451484,
+       0.05961550636091317,
+       -0.00014136499921976877,
+       -0.039974137054063164
+      ],
+      [
+       51,
+       0.03443491787265529,
+       0.004603471081730426,
+       0.02710432488200354,
+       -0.027366580238812332,
+       -0.00019236488612184223,
+       0.038926965666224334
+      ],
+      [
+       100,
+       -0.019971909936332466,
+       0.002395964891641178,
+       -0.003342922143231064,
+       0.013389148316814925,
+       -6.616931666314225e-05,
+       -0.020013048892347562
+      ],
+      [
+       101,
+       0.017371102658723103,
+       0.001362290914865838,
+       0.017456936531984546,
+       0.011538886246274416,
+       -9.4235622571494e-05,
+       0.01963356721338183
+      ],
+      [
+       200,
+       -0.00999231232655795,
+       0.0019346842896954541,
+       0.009532546243861795,
+       0.0012795717072435764,
+       -3.630896262154734e-05,
+       -0.01001290332706084
+      ],
+      [
+       201,
+       0.008724356324160354,
+       -0.0014488854418797104,
+       -0.003556894186345083,
+       0.010417999765408581,
+       -3.730626234801687e-05,
+       0.009859741085638696
+      ],
+      [
+       500,
+       -0.003998435740864892,
+       -8.028208470900466e-05,
+       0.004086099754454509,
+       -0.006173275988611948,
+       -1.8529355085898386e-05,
+       -0.004006677304089656
+      ],
+      [
+       501,
+       0.0034991064408842476,
+       0.00065963276449299,
+       -0.003665560492155606,
+       0.006261999808788943,
+       -1.3753362553854697e-05,
+       0.003954262425946098
+      ],
+      [
+       1000,
+       -0.001999468423168338,
+       0.00039489240339918297,
+       0.0019824418188063575,
+       -0.0009290722328181289,
+       -7.333952071497045e-06,
+       -0.002003590064838967
+      ],
+      [
+       1001,
+       0.0017511181087908056,
+       -0.00033278968123262587,
+       -0.001171336757196606,
+       0.0026871400559436154,
+       -8.4342915414187e-06,
+       0.0019788635745872085
+      ],
+      [
+       2000,
+       -0.000999796731818492,
+       0.0001221833061197941,
+       -0.0007825878753644488,
+       -0.0010173818577960958,
+       -4.011155895483859e-06,
+       -0.0010018577674477669
+      ],
+      [
+       2001,
+       0.0008759506743789558,
+       5.797144867702997e-05,
+       0.0010102560614217992,
+       0.001495148301717819,
+       -3.7681717643753146e-06,
+       0.0009898653176829697
+      ]
+     ]
+    },
+    {
+     "title": "Largest N x absolute error",
+     "columns": [
+      "Contract",
+      "Value",
+      "At N"
+     ],
+     "formats": [
+      "",
+      ".3f",
+      "d"
+     ],
+     "rows": [
+      [
+       "B1",
+       1.9995934636369839,
+       2000
+      ],
+      [
+       "B2",
+       0.39489240339918297,
+       1000
+      ],
+      [
+       "B3",
+       2.0430498772272543,
+       500
+      ],
+      [
+       "B4",
+       3.1372619042032603,
+       501
+      ],
+      [
+       "B5",
+       0.009810609192213954,
+       51
+      ],
+      [
+       "B6",
+       2.003715534895534,
+       2000
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Largest N x absolute error, any contract",
+     "measured": 3.1372619042032603,
+     "limit": "<= 5",
+     "passed": true
+    },
+    {
+     "name": "B1 fitted order, even N",
+     "measured": -0.9993827081239406,
+     "limit": "-1.05 to -0.95",
+     "passed": true
+    },
+    {
+     "name": "B1 fitted order, odd N",
+     "measured": -1.0004857124261617,
+     "limit": "-1.05 to -0.95",
+     "passed": true
+    }
+   ],
+   "findings": [
+    "More steps do not always help: the error grew in 7 of 60 comparisons with the next larger N of the same parity. Only the 1/N envelope is reliable away from the money."
+   ]
+  },
+  {
+   "title": "Tree with 500 steps",
+   "method": "European contracts against the stored references.",
+   "tables": [
+    {
+     "title": "N = 500",
+     "columns": [
+      "Contract",
+      "Black-Scholes",
+      "Tree",
+      "Error"
+     ],
+     "formats": [
+      "",
+      ".6f",
+      ".6f",
+      "+.6f"
+     ],
+     "rows": [
+      [
+       "B1 call",
+       10.450583572186,
+       10.446585136445135,
+       -0.003998435740864892
+      ],
+      [
+       "B1 put",
+       5.573526022257,
+       5.569527586516606,
+       -0.003998435740394157
+      ],
+      [
+       "B2 call",
+       4.759422392872,
+       4.759342110787291,
+       -8.028208470900466e-05
+      ],
+      [
+       "B2 put",
+       0.8085993729,
+       0.8085190908158437,
+       -8.028208415622462e-05
+      ],
+      [
+       "B3 call",
+       7.04987266328,
+       7.053958763034455,
+       0.004086099754454509
+      ],
+      [
+       "B3 put",
+       10.435459725567,
+       10.439545825321654,
+       0.0040860997546534605
+      ],
+      [
+       "B4 call",
+       23.55033819868,
+       23.544164922691387,
+       -0.006173275988611948
+      ],
+      [
+       "B4 put",
+       10.199457213704,
+       10.19328393771522,
+       -0.006173275988778926
+      ],
+      [
+       "B5 call",
+       0.000573724286,
+       0.0005551949309141016,
+       -1.8529355085898386e-05
+      ],
+      [
+       "B5 put",
+       29.675979635956,
+       29.675961106600578,
+       -1.8529355422458593e-05
+      ],
+      [
+       "B6 call",
+       7.513058243602,
+       7.50905156629791,
+       -0.004006677304089656
+      ],
+      [
+       "B6 put",
+       8.518074952019,
+       8.514068274714768,
+       -0.004006677304230877
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Largest absolute error",
+     "measured": 0.006173275988778926,
+     "limit": "<= 0.01",
+     "passed": true
+    }
+   ],
+   "findings": []
+  },
+  {
+   "title": "Monte Carlo convergence",
+   "method": "Root-mean-square error of the B1 call over 200 independent seeds, starting at 1000. Each figure carries a sampling error of about 5%.",
+   "tables": [
+    {
+     "title": "RMS error",
+     "columns": [
+      "Paths",
+      "Plain",
+      "Antithetic"
+     ],
+     "formats": [
+      ",d",
+      ".4f",
+      ".4f"
+     ],
+     "rows": [
+      [
+       1000,
+       0.45333726072738584,
+       0.33801816071826335
+      ],
+      [
+       4000,
+       0.23673879807223386,
+       0.14894990298711616
+      ],
+      [
+       16000,
+       0.11624096048248914,
+       0.08074693651237917
+      ],
+      [
+       64000,
+       0.05865208265714451,
+       0.041710533825609214
+      ],
+      [
+       100000,
+       0.045586210147578396,
+       0.034966957786371676
+      ],
+      [
+       256000,
+       0.03027588794896876,
+       0.020062714886327136
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Fitted order, plain",
+     "measured": -0.49418598398614133,
+     "limit": "-0.6 to -0.4",
+     "passed": true
+    },
+    {
+     "name": "Fitted order, antithetic",
+     "measured": -0.4937315160467813,
+     "limit": "-0.6 to -0.4",
+     "passed": true
+    }
+   ],
+   "findings": []
+  },
+  {
+   "title": "Monte Carlo with 100,000 paths",
+   "method": "One run per contract with the project's default seed, 20261222. z is the error divided by the reported standard error.",
+   "tables": [
+    {
+     "title": "Results",
+     "columns": [
+      "Contract",
+      "Method",
+      "Exact",
+      "Estimate",
+      "SE",
+      "95% low",
+      "95% high",
+      "z",
+      "Note"
+     ],
+     "formats": [
+      "",
+      "",
+      ".6f",
+      ".6f",
+      ".6f",
+      ".4f",
+      ".4f",
+      "+.2f",
+      ""
+     ],
+     "rows": [
+      [
+       "B1 call",
+       "plain",
+       10.450583572186,
+       10.366263749117547,
+       0.04628139556354672,
+       10.275553880658743,
+       10.45697361757635,
+       -1.8218945656614391,
+       ""
+      ],
+      [
+       "B1 call",
+       "antithetic",
+       10.450583572186,
+       10.406038736491912,
+       0.03261883225461996,
+       10.342107000055103,
+       10.46997047292872,
+       -1.3656171179389538,
+       ""
+      ],
+      [
+       "B1 put",
+       "plain",
+       5.573526022257,
+       5.61084629734043,
+       0.02743391829243031,
+       5.557076805532452,
+       5.664615789148408,
+       1.3603698416542864,
+       ""
+      ],
+      [
+       "B1 put",
+       "antithetic",
+       5.573526022257,
+       5.548628726022923,
+       0.02085058538148465,
+       5.507762329618635,
+       5.58949512242721,
+       -1.1940814024428432,
+       ""
+      ],
+      [
+       "B2 call",
+       "plain",
+       4.759422392872,
+       4.729819060513393,
+       0.0156349092186115,
+       4.699175201543362,
+       4.760462919483425,
+       -1.8934124877020069,
+       ""
+      ],
+      [
+       "B2 call",
+       "antithetic",
+       4.759422392872,
+       4.74850790530791,
+       0.007669921592383632,
+       4.733475135222592,
+       4.7635406753932275,
+       -1.4230246597212102,
+       ""
+      ],
+      [
+       "B2 put",
+       "plain",
+       0.8085993729,
+       0.8145906978280848,
+       0.005755186313514435,
+       0.8033107399292787,
+       0.8258706557268909,
+       1.0410305768930386,
+       ""
+      ],
+      [
+       "B2 put",
+       "antithetic",
+       0.8085993729,
+       0.8018007059045101,
+       0.005104070064200506,
+       0.7917969124041081,
+       0.8118044994049122,
+       -1.3320089477562342,
+       ""
+      ],
+      [
+       "B3 call",
+       "plain",
+       7.04987266328,
+       6.97402234672578,
+       0.04101729055719322,
+       6.893629934490266,
+       7.054414758961294,
+       -1.8492278627828147,
+       ""
+      ],
+      [
+       "B3 call",
+       "antithetic",
+       7.04987266328,
+       7.003421612692225,
+       0.03447667795613218,
+       6.935848565591621,
+       7.07099465979283,
+       -1.3473180521301678,
+       ""
+      ],
+      [
+       "B3 put",
+       "plain",
+       10.435459725567,
+       10.489868825995428,
+       0.03852304197863772,
+       10.414365051142374,
+       10.565372600848482,
+       1.4123780894198221,
+       ""
+      ],
+      [
+       "B3 put",
+       "antithetic",
+       10.435459725567,
+       10.41170950855081,
+       0.020749986302329788,
+       10.371040282718544,
+       10.452378734383077,
+       -1.1445895274409397,
+       ""
+      ],
+      [
+       "B4 call",
+       "plain",
+       23.55033819868,
+       23.325360502532945,
+       0.1213725605849215,
+       23.08747465507509,
+       23.5632463499908,
+       -1.8536125056836237,
+       ""
+      ],
+      [
+       "B4 call",
+       "antithetic",
+       23.55033819868,
+       23.40421594953335,
+       0.09601806579237,
+       23.216023998715105,
+       23.592407900351592,
+       -1.521820377663362,
+       ""
+      ],
+      [
+       "B4 put",
+       "plain",
+       10.199457213704,
+       10.262437583479072,
+       0.045490981888028796,
+       10.173276897357171,
+       10.351598269600972,
+       1.3844583511099375,
+       ""
+      ],
+      [
+       "B4 put",
+       "antithetic",
+       10.199457213704,
+       10.162713915937088,
+       0.03185365281032543,
+       10.100281903652807,
+       10.22514592822137,
+       -1.153503429754238,
+       ""
+      ],
+      [
+       "B5 call",
+       "plain",
+       0.000573724286,
+       0.0004679166892020544,
+       0.00013755480125401064,
+       0.0001983142328436285,
+       0.0007375191455604803,
+       -0.7692032254298402,
+       "warned"
+      ],
+      [
+       "B5 call",
+       "antithetic",
+       0.000573724286,
+       0.0003924258691491542,
+       0.00014770854591161442,
+       0.0001029224389536089,
+       0.0006819292993446995,
+       -1.2274064153290822,
+       "warned"
+      ],
+      [
+       "B5 put",
+       "plain",
+       29.675979635956,
+       29.72006430739905,
+       0.023697283433743777,
+       29.673618485337474,
+       29.766510129460624,
+       1.8603259553487081,
+       ""
+      ],
+      [
+       "B5 put",
+       "antithetic",
+       29.675979635956,
+       29.678549562466696,
+       0.0017409959202601966,
+       29.675137273165756,
+       29.681961851767635,
+       1.4761243727159423,
+       ""
+      ],
+      [
+       "B6 call",
+       "plain",
+       7.513058243602,
+       7.438493060724575,
+       0.04028596657101786,
+       7.3595340171629955,
+       7.517452104286154,
+       -1.850897203768916,
+       ""
+      ],
+      [
+       "B6 call",
+       "antithetic",
+       7.513058243602,
+       7.468598728200066,
+       0.032602320363338246,
+       7.404699354475486,
+       7.532498101924645,
+       -1.3636917528093981,
+       ""
+      ],
+      [
+       "B6 put",
+       "plain",
+       8.518074952019,
+       8.565149867292863,
+       0.034068480012986097,
+       8.498376873459387,
+       8.63192286112634,
+       1.3817732771148068,
+       ""
+      ],
+      [
+       "B6 put",
+       "antithetic",
+       8.518074952019,
+       8.493262976076485,
+       0.02083148617463565,
+       8.452434013429755,
+       8.534091938723215,
+       -1.1910804507421575,
+       ""
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Largest absolute z",
+     "measured": 1.8934124877020069,
+     "limit": "<= 4",
+     "passed": true
+    }
+   ],
+   "findings": [
+    "The average absolute z is 1.43; about 0.80 is typical, and a larger value means an unlucky seed. Every contract reuses the same draws, so the errors move together and are not 24 independent results. 0 of 24 intervals miss the exact price. The seed was fixed before any run and has been kept."
+   ]
+  },
+  {
+   "title": "Confidence interval coverage",
+   "method": "Share of nominal intervals containing the exact price over seeds 0 to 1999, with 10,000 paths. At 95% the sampling error of the share is about 0.5%.",
+   "tables": [
+    {
+     "title": "Coverage",
+     "columns": [
+      "Contract",
+      "Method",
+      "Nominal",
+      "Actual",
+      "Runs with a warning"
+     ],
+     "formats": [
+      "",
+      "",
+      ".0%",
+      ".2%",
+      ".1%"
+     ],
+     "rows": [
+      [
+       "B1 call",
+       "plain",
+       0.95,
+       0.948,
+       0.0
+      ],
+      [
+       "B1 call",
+       "antithetic",
+       0.95,
+       0.9425,
+       0.0
+      ],
+      [
+       "B1 call",
+       "plain",
+       0.99,
+       0.987,
+       0.0
+      ],
+      [
+       "B5 call, rare payoffs",
+       "plain",
+       0.95,
+       0.714,
+       1.0
+      ],
+      [
+       "Volatility 300%",
+       "plain",
+       0.95,
+       0.726,
+       1.0
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "B1 call, plain, 95%",
+     "measured": 0.948,
+     "limit": "0.930506 to 0.969494",
+     "passed": true
+    },
+    {
+     "name": "B1 call, antithetic, 95%",
+     "measured": 0.9425,
+     "limit": "0.930506 to 0.969494",
+     "passed": true
+    },
+    {
+     "name": "B1 call, plain, 99%",
+     "measured": 0.987,
+     "limit": "0.981101 to 0.998899",
+     "passed": true
+    },
+    {
+     "name": "Unreliable cases without a warning",
+     "measured": 0.0,
+     "limit": "<= 0",
+     "passed": true
+    }
+   ],
+   "findings": [
+    "Intervals are unreliable in two known situations: coverage is 71.4% when payoffs are rare and 72.6% at 300% volatility, against a nominal 95%. A warning accompanied 100% of those runs."
+   ]
+  },
+  {
+   "title": "Antithetic variance reduction",
+   "method": "Variance of the estimate, plain over antithetic, at 400,000 payoff evaluations each. The last column also divides by run time. S = 100, T = 1, r = 5%, q = 0, sigma = 20%.",
+   "tables": [
+    {
+     "title": "By strike",
+     "columns": [
+      "Strike",
+      "SE plain",
+      "SE antithetic",
+      "Ratio, equal evaluations",
+      "Ratio, equal time"
+     ],
+     "formats": [
+      "d",
+      ".5f",
+      ".5f",
+      ".2f",
+      ".2f"
+     ],
+     "rows": [
+      [
+       60,
+       0.03191929884690326,
+       0.006505617016994726,
+       24.07297139861575,
+       29.944737379432002
+      ],
+      [
+       80,
+       0.030320551899642844,
+       0.010256398781106171,
+       8.739456146544594,
+       10.009078576740793
+      ],
+      [
+       100,
+       0.023299213497186336,
+       0.016414995188732243,
+       2.0146564676180008,
+       2.582373252430396
+      ],
+      [
+       120,
+       0.013723307384523067,
+       0.012693990689791474,
+       1.168748943445816,
+       1.4550954979354205
+      ],
+      [
+       150,
+       0.004460503107841192,
+       0.004462028318432398,
+       0.99931647680892,
+       1.2430719793749936
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Smallest ratio",
+     "measured": 0.99931647680892,
+     "limit": "0.9 to inf",
+     "passed": true
+    },
+    {
+     "name": "Ratio at the money",
+     "measured": 2.0146564676180008,
+     "limit": "1.8 to 2.2",
+     "passed": true
+    }
+   ],
+   "findings": [
+    "The gain depends on moneyness: the ratio is 24.1 at strike 60 and 1.00 at strike 150, where 1 means no gain."
+   ]
+  },
+  {
+   "title": "American prices against an independent method",
+   "method": "The tree against an implicit finite-difference solution of the pricing equation. The reference has its own grid error of up to about 0.2 cents.",
+   "tables": [
+    {
+     "title": "Prices",
+     "columns": [
+      "Contract",
+      "European",
+      "N = 500",
+      "N = 2,000",
+      "Reference",
+      "Diff. 500",
+      "Diff. 2,000"
+     ],
+     "formats": [
+      "",
+      ".4f",
+      ".4f",
+      ".4f",
+      ".4f",
+      "+.4f",
+      "+.4f"
+     ],
+     "rows": [
+      [
+       "B1 put",
+       5.573526022256971,
+       6.088810110703666,
+       6.089989952553707,
+       6.089344113013779,
+       -0.0005340023101130242,
+       0.0006458395399278061
+      ],
+      [
+       "B3 put",
+       10.435459725567043,
+       10.68039388978882,
+       10.675752651367073,
+       10.675284321477841,
+       0.00510956831097964,
+       0.0004683298892320664
+      ],
+      [
+       "B4 call",
+       23.550338198680002,
+       25.61995043552335,
+       25.622003319247263,
+       25.62002235829242,
+       -7.192276907019846e-05,
+       0.001980960954842459
+      ],
+      [
+       "B6 call, r = -1%",
+       7.513058243602444,
+       7.565651803951898,
+       7.567824562375561,
+       7.567845506750553,
+       -0.0021937027986549396,
+       -2.0944374991671566e-05
+      ],
+      [
+       "Put, r = -2%, q = -5%",
+       17.849897177119402,
+       18.227022991325175,
+       18.229349063024998,
+       18.22846541425337,
+       -0.0014424229281964074,
+       0.0008836487716266106
+      ],
+      [
+       "Short put, r = 10%",
+       4.075980984787783,
+       4.2830212764511115,
+       4.2839223449749415,
+       4.283613947283739,
+       -0.0005926708326278174,
+       0.00030839769120216687
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Largest difference, N = 500",
+     "measured": 0.00510956831097964,
+     "limit": "<= 0.01",
+     "passed": true
+    },
+    {
+     "name": "Largest difference, N = 2,000",
+     "measured": 0.001980960954842459,
+     "limit": "<= 0.005",
+     "passed": true
+    }
+   ],
+   "findings": []
+  },
+  {
+   "title": "Implied volatility recovery",
+   "method": "Price with a known volatility, then solve for it, over a grid of moneyness, expiry, volatility, rate, yield and option type. Each price is solved exactly and again after rounding to a cent, which is what a real quote would allow. This tests the solver, not the model.",
+   "tables": [
+    {
+     "title": "2,700 contracts",
+     "columns": [
+      "Group",
+      "Solved",
+      "Largest error",
+      "Share warned"
+     ],
+     "formats": [
+      "",
+      ",d",
+      ".1e",
+      ".0%"
+     ],
+     "rows": [
+      [
+       "vega >= 1",
+       1580,
+       5.728750807065808e-14,
+       0.005063291139240506
+      ],
+      [
+       "0.01 <= vega < 1",
+       164,
+       9.628894903634944e-13,
+       0.8292682926829268
+      ],
+      [
+       "vega < 0.01",
+       200,
+       1.0655111810919937e-07,
+       1.0
+      ]
+     ]
+    },
+    {
+     "title": "After rounding prices to a cent, errors in volatility points",
+     "columns": [
+      "Solver warning",
+      "Solved",
+      "Median error",
+      "Largest error"
+     ],
+     "formats": [
+      "",
+      ",d",
+      ".4f",
+      ".2f"
+     ],
+     "rows": [
+      [
+       "none",
+       1594,
+       0.012231923234684583,
+       0.617878465335292
+      ],
+      [
+       "poorly identified",
+       82,
+       1.5444003787996665,
+       44.03101789791872
+      ]
+     ]
+    },
+    {
+     "title": "Failure cases",
+     "columns": [
+      "Case",
+      "Price",
+      "Status",
+      "Expected"
+     ],
+     "formats": [
+      "",
+      ".4f",
+      "",
+      ""
+     ],
+     "rows": [
+      [
+       "At the money, exact price",
+       10.450583572186,
+       "converged",
+       "converged"
+      ],
+      [
+       "Below the lower bound",
+       4.0,
+       "below_lower_bound",
+       "below_lower_bound"
+      ],
+      [
+       "Deep in the money, no time value",
+       50.24937604036588,
+       "at_lower_bound",
+       "at_lower_bound"
+      ],
+      [
+       "Price equal to spot",
+       100.0,
+       "at_or_above_upper_bound",
+       "at_or_above_upper_bound"
+      ],
+      [
+       "Needs 800% volatility",
+       31.101578681256285,
+       "outside_search_range",
+       "outside_search_range"
+      ],
+      [
+       "Expired",
+       10.0,
+       "expired",
+       "expired"
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Largest error where vega >= 1",
+     "measured": 5.728750807065808e-14,
+     "limit": "<= 1e-08",
+     "passed": true
+    },
+    {
+     "name": "Largest rounded-price error without a warning, points",
+     "measured": 0.617878465335292,
+     "limit": "<= 1",
+     "passed": true
+    },
+    {
+     "name": "Errors above 0.1 points without a warning",
+     "measured": 0.0,
+     "limit": "<= 0",
+     "passed": true
+    },
+    {
+     "name": "Unexpected statuses",
+     "measured": 0.0,
+     "limit": "<= 0",
+     "passed": true
+    }
+   ],
+   "findings": [
+    "756 of 2,700 prices (28%) were refused because they contain no measurable time value. The grid deliberately includes many such contracts."
+   ]
+  },
+  {
+   "title": "Synthetic smile recovery",
+   "method": "Bids and asks are created from a known smile, rounded to a price grid, then sent through the full pipeline: cleaning, forward, solver. Errors are in volatility points. SPX prices are European. SPY prices are American, and the European model is applied to them on purpose.",
+   "tables": [
+    {
+     "title": "Recovery",
+     "columns": [
+      "Series",
+      "Strikes",
+      "Forward error",
+      "Mean error",
+      "Largest error",
+      "Largest error / half-spread effect"
+     ],
+     "formats": [
+      "",
+      "d",
+      "+.4f",
+      "+.3f",
+      ".3f",
+      ".2f"
+     ],
+     "rows": [
+      [
+       "SPX 2027-01-15 (AM)",
+       26,
+       -0.0033311761217191815,
+       -0.00011137703486889208,
+       0.02745195936556255,
+       0.2231550195643334
+      ],
+      [
+       "SPXW 2027-01-15 (PM)",
+       27,
+       0.010391567692749959,
+       0.002446232823641006,
+       0.08850266221211989,
+       0.26793537561792086
+      ],
+      [
+       "SPX 2027-03-19 (AM)",
+       41,
+       -0.0029163951558075496,
+       0.0005648699428897964,
+       0.017362032460593868,
+       0.21902331720346596
+      ],
+      [
+       "SPXW 2027-03-19 (PM)",
+       41,
+       0.0029736558435615734,
+       -0.0003083895501596249,
+       0.01452372213300579,
+       0.2209370390571273
+      ],
+      [
+       "SPX 2027-09-17 (AM)",
+       41,
+       -0.0015250949190885876,
+       5.052485657129658e-05,
+       0.002713807674256663,
+       0.067048316131723
+      ],
+      [
+       "SPY 2027-01-15 (PM)",
+       24,
+       0.0,
+       0.01817146272926525,
+       0.10125559186962285,
+       0.8653073905755221
+      ],
+      [
+       "SPY 2027-03-19 (PM)",
+       41,
+       0.0,
+       0.040779119657415076,
+       0.23731127708186417,
+       2.411858975795847
+      ],
+      [
+       "SPY 2027-09-17 (PM)",
+       41,
+       0.0,
+       0.14017851118731403,
+       0.6160300843676747,
+       6.269536960546372
+      ]
+     ]
+    },
+    {
+     "title": "Puts quoted after the index has moved (SPX, March 2027)",
+     "columns": [
+      "Index move",
+      "Forward error",
+      "Consistent pairs",
+      "Outcome",
+      "Largest error, points"
+     ],
+     "formats": [
+      ".2%",
+      "+.2f",
+      ".0%",
+      "",
+      ".2f"
+     ],
+     "rows": [
+      [
+       0.0,
+       -0.0029163951558075496,
+       1.0,
+       "accepted",
+       0.017362032460593868
+      ],
+      [
+       0.0002,
+       0.47928363928804174,
+       1.0,
+       "accepted",
+       0.02633610041230805
+      ],
+      [
+       0.0005,
+       1.1643858288689444,
+       1.0,
+       "accepted",
+       0.06370714929408161
+      ],
+      [
+       0.001,
+       2.3017195298198203,
+       1.0,
+       "accepted",
+       0.1275212845212842
+      ],
+      [
+       0.002,
+       4.5595236902836405,
+       0.9090909090909091,
+       "accepted",
+       0.25458860886736767
+      ],
+      [
+       0.005,
+       null,
+       null,
+       "refused",
+       null
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "SPX largest forward error",
+     "measured": 0.010391567692749959,
+     "limit": "<= 0.055",
+     "passed": true
+    },
+    {
+     "name": "SPX largest error / half-spread effect",
+     "measured": 0.26793537561792086,
+     "limit": "<= 1",
+     "passed": true
+    },
+    {
+     "name": "SPX largest error in points",
+     "measured": 0.08850266221211989,
+     "limit": "<= 0.2",
+     "passed": true
+    },
+    {
+     "name": "SPY smallest mean error in points (bias is upwards)",
+     "measured": 0.01817146272926525,
+     "limit": "0 to 1",
+     "passed": true
+    }
+   ],
+   "findings": [
+    "On SPY the European approximation is wrong by up to 0.62 points, or 6.3 times the bid-ask effect. Ignoring early exercise overstates volatility.",
+    "Calls and puts quoted at different moments are often not detected. With the index 0.20% higher when the puts were quoted, the forward was accepted and volatilities were wrong by up to 0.25 points."
+   ]
+  },
+  {
+   "title": "Quote filtering and malformed data",
+   "method": "Known defects are inserted into the synthetic SPX chain. Each must be rejected for the right reason, and the remaining smiles must not change.",
+   "tables": [
+    {
+     "title": "Inserted defects",
+     "columns": [
+      "Reason",
+      "Inserted",
+      "Rejected"
+     ],
+     "formats": [
+      "",
+      "d",
+      "d"
+     ],
+     "rows": [
+      [
+       "malformed_symbol",
+       1,
+       1
+      ],
+      [
+       "wrong_root",
+       1,
+       1
+      ],
+      [
+       "non_standard",
+       1,
+       1
+      ],
+      [
+       "missing_quote",
+       1,
+       1
+      ],
+      [
+       "strike_mismatch",
+       1,
+       1
+      ],
+      [
+       "expired",
+       1,
+       1
+      ],
+      [
+       "no_bid",
+       1,
+       1
+      ],
+      [
+       "crossed",
+       1,
+       1
+      ],
+      [
+       "wide_spread",
+       1,
+       1
+      ],
+      [
+       "outside_strikes",
+       1,
+       1
+      ],
+      [
+       "duplicate",
+       2,
+       2
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Reasons with a wrong count",
+     "measured": 0.0,
+     "limit": "<= 0",
+     "passed": true
+    },
+    {
+     "name": "Rows not accounted for",
+     "measured": 0.0,
+     "limit": "<= 0",
+     "passed": true
+    },
+    {
+     "name": "Largest change in any recovered volatility",
+     "measured": 0.0,
+     "limit": "<= 0",
+     "passed": true
+    }
+   ],
+   "findings": []
+  },
+  {
+   "title": "Risk scenario attribution",
+   "method": "Profit or loss on one long B1 call, S = K = 100, by full repricing and by the Greek estimate, with five days elapsed.",
+   "tables": [
+    {
+     "title": "Scenarios",
+     "columns": [
+      "Spot",
+      "Volatility, points",
+      "Full repricing",
+      "Greek estimate",
+      "Residual"
+     ],
+     "formats": [
+      "+.0%",
+      "+.0f",
+      "+.4f",
+      "+.4f",
+      "+.4f"
+     ],
+     "rows": [
+      [
+       0.01,
+       0.0,
+       0.5572321087280443,
+       0.558348268801444,
+       -0.0011161600733996524
+      ],
+      [
+       -0.01,
+       1.0,
+       -0.3388792579143285,
+       -0.3400726866328563,
+       0.0011934287185278447
+      ],
+      [
+       -0.05,
+       5.0,
+       -1.1494071621611042,
+       -1.161289695517418,
+       0.011882533356313951
+      ],
+      [
+       -0.1,
+       10.0,
+       -1.8875271301776735,
+       -1.7656655663415648,
+       -0.12186156383610847
+      ],
+      [
+       -0.2,
+       20.0,
+       -2.97481979973681,
+       -1.567266007051343,
+       -1.4075537926854682
+      ],
+      [
+       0.2,
+       -5.0,
+       14.771666469907203,
+       14.52495136704997,
+       0.2467151028572303
+      ]
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "name": "Largest gap in estimate + residual = full",
+     "measured": 1.7763568394002505e-15,
+     "limit": "<= 1e-12",
+     "passed": true
+    },
+    {
+     "name": "Residual ratio when a spot shock is halved (theory: 8)",
+     "measured": 8.095541382766328,
+     "limit": "7.6 to 8.4",
+     "passed": true
+    }
+   ],
+   "findings": [
+    "The Greek estimate is least reliable for spot -20% and volatility +20 points: it gives -1.57 against -2.97, so the residual is 47% of the result."
+   ]
+  },
+  {
+   "title": "Run time and accuracy",
+   "method": "Median of 25 repeats after a warm-up. Times depend on this machine and its load, and are not checked.",
+   "tables": [
+    {
+     "title": "Run times, ms",
+     "columns": [
+      "Calculation",
+      "Median",
+      "Fastest",
+      "Slowest"
+     ],
+     "formats": [
+      "",
+      ".4f",
+      ".4f",
+      ".4f"
+     ],
+     "rows": [
+      [
+       "Black-Scholes price",
+       0.0014362495858222246,
+       0.0014227093197405338,
+       0.0014627049677073956
+      ],
+      [
+       "Five Greeks",
+       0.0017479155212640762,
+       0.0017302040942013264,
+       0.0018154154531657696
+      ],
+      [
+       "Implied volatility",
+       0.06798540707677603,
+       0.06575830047950149,
+       0.06972920382395387
+      ],
+      [
+       "Tree, 500 steps, European",
+       0.7681669667363167,
+       0.7618749514222145,
+       0.7778331637382507
+      ],
+      [
+       "Tree, 500 steps, American",
+       0.9637908078730106,
+       0.9572079870849848,
+       0.9702499955892563
+      ],
+      [
+       "Monte Carlo, 100,000 paths",
+       1.0894169099628925,
+       1.0819998569786549,
+       1.1278330348432064
+      ],
+      [
+       "Monte Carlo, 100,000 paths, antithetic",
+       0.8817501366138458,
+       0.8746248204261065,
+       0.8987919427454472
+      ]
+     ]
+    },
+    {
+     "title": "Cost and accuracy, B1 call",
+     "columns": [
+      "Method",
+      "Size",
+      "Median ms",
+      "Error (Monte Carlo: SE)"
+     ],
+     "formats": [
+      "",
+      "",
+      ".4f",
+      ".6f"
+     ],
+     "rows": [
+      [
+       "Black-Scholes",
+       "",
+       0.0014216650743037462,
+       0.0
+      ],
+      [
+       "Tree",
+       "50 steps",
+       0.07208390161395073,
+       0.03989203145349407
+      ],
+      [
+       "Tree",
+       "200 steps",
+       0.28920802287757397,
+       0.00999231232655795
+      ],
+      [
+       "Tree",
+       "500 steps",
+       0.768125057220459,
+       0.003998435740864892
+      ],
+      [
+       "Tree",
+       "1,000 steps",
+       1.6769999638199806,
+       0.001999468423168338
+      ],
+      [
+       "Tree",
+       "2,000 steps",
+       4.017916973680258,
+       0.000999796731818492
+      ],
+      [
+       "Monte Carlo",
+       "10,000 paths",
+       0.1230000052601099,
+       0.1437387128887983
+      ],
+      [
+       "Monte Carlo",
+       "100,000 paths",
+       1.1739591136574745,
+       0.04628139556354672
+      ],
+      [
+       "Monte Carlo",
+       "1,000,000 paths",
+       11.403625132516026,
+       0.014710127196723247
+      ],
+      [
+       "Antithetic",
+       "10,000 paths",
+       0.09949994273483753,
+       0.10153079292659002
+      ],
+      [
+       "Antithetic",
+       "100,000 paths",
+       0.8807501289993525,
+       0.03261883225461996
+      ],
+      [
+       "Antithetic",
+       "1,000,000 paths",
+       8.960542036220431,
+       0.010400075149802464
+      ]
+     ]
+    }
+   ],
+   "checks": [],
+   "findings": [
+    "For a European option the closed formula is both the fastest and the most accurate method. The tree is useful for American exercise, where no formula exists. Monte Carlo has no advantage on this one-dimensional problem."
+   ]
+  }
+ ]
+}

@@ -8,8 +8,17 @@ from optengine import Contract, InvalidInputError, Market, NumericalLimitError
 from optengine import black_scholes as bsm
 from optengine.binomial import minimum_steps, price
 from optengine.bounds import price_bounds, zero_volatility_price
-from tests.finite_difference import american_price
-from tests.reference import AMERICAN, BY_NAME, CALL, CASES, EUROPEAN, PUT, random_inputs
+from optengine.validation.finite_difference import american_price
+from tests.reference import (
+    AMERICAN,
+    AMERICAN_CASES,
+    BY_NAME,
+    CALL,
+    CASES,
+    EUROPEAN,
+    PUT,
+    random_inputs,
+)
 
 KINDS = [CALL, PUT]
 STYLES = [EUROPEAN, AMERICAN]
@@ -114,22 +123,13 @@ def test_european_tree_satisfies_parity_exactly():
 
 # --- American exercise -----------------------------------------------------------------
 
-AMERICAN_CONTRACTS = [
-    pytest.param(PUT, Market(100, 0.05), 100, 1.0, 0.20, id="B1-put"),
-    pytest.param(PUT, Market(100, 0.04, 0.02), 105, 0.75, 0.25, id="B3-put"),
-    pytest.param(CALL, Market(100, 0.03, 0.06), 80, 2.0, 0.35, id="B4-call"),
-    pytest.param(CALL, Market(100, -0.01), 100, 1.0, 0.20, id="B6-call-negative-rate"),
-    pytest.param(PUT, Market(100, -0.02, -0.05), 110, 2.0, 0.25, id="put-both-negative"),
-    pytest.param(PUT, Market(50, 0.10), 50, 5 / 12, 0.40, id="short-put-high-rate"),
-]
 
-
-@pytest.mark.parametrize(("kind", "market", "strike", "expiry", "volatility"), AMERICAN_CONTRACTS)
-def test_american_price_agrees_with_a_finite_difference_solution(
-    kind, market, strike, expiry, volatility
-):
+@pytest.mark.parametrize(
+    ("contract", "market", "volatility"),
+    [pytest.param(*case[1:], id=case[0]) for case in AMERICAN_CASES],
+)
+def test_american_price_agrees_with_a_finite_difference_solution(contract, market, volatility):
     """An independent algorithm. Its own error is a few tenths of a cent."""
-    contract = Contract(kind, strike, expiry, AMERICAN)
     expected = american_price(contract, market, volatility)
     assert price(contract, market, volatility, 2000) == pytest.approx(expected, abs=0.005)
     assert price(contract, market, volatility, 500) == pytest.approx(expected, abs=0.01)

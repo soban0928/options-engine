@@ -167,3 +167,17 @@ def test_reported_uncertainty_bounds_the_error_from_rounding():
             checked += 1
             assert abs(result.volatility - volatility) <= result.volatility_uncertainty + 1e-9
     assert checked > 100
+
+
+def test_uncertainty_near_the_upper_bound_comes_from_the_higher_price():
+    """Close to its upper bound a price barely rises, so the range is wider upwards."""
+    contract, market = Contract(CALL, 100, 4), Market(100, 0.0)
+    exact = bsm.price(contract, market, 4.0)
+    result = solve(contract, market, exact)
+    above = solve(contract, market, exact + 0.005)
+    assert result.volatility_uncertainty == pytest.approx(above.volatility - 4.0, abs=1e-6)
+
+    # If the higher price is out of range, no finite uncertainty can be stated.
+    edge = solve(contract, market, bsm.price(contract, market, 4.9))
+    assert edge.volatility_uncertainty == math.inf
+    assert edge.warnings
