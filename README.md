@@ -144,7 +144,7 @@ A GitHub Actions workflow is set up to run the same checks on Python 3.11 and 3.
 
 ## AI assistance
 
-Directed by me and developed with AI assistance.
+Directed by me and developed with Slight AI assistance.
 
 ## Licence
 
