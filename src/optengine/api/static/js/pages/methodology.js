@@ -127,7 +127,7 @@ function sections(meta, report) {
         "No market data is included in this project, and no result here is a live market calibration."),
       p("Live data: ", meta.live_data)],
     ["credits", "AI assistance and licences",
-      p("Directed by me and developed with AI assistance."),
+      p("Directed by me and developed with slight AI assistance."),
       p("Charts use Apache ECharts (Apache License 2.0). Text uses Inter and IBM Plex Mono (SIL Open Font License 1.1). Their licences are included with the files.")],
   ];
 }
