@@ -159,7 +159,7 @@ Every version of every file in the Git history was searched, along with commit m
 
 - **Licences.** The project is MIT. ECharts 6.1.0 (Apache 2.0) and the Inter and IBM Plex Mono fonts (OFL 1.1) are bundled unmodified with their licence texts. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Market data.** All quotes are synthetic, including those in screenshots.
-- **AI assistance.** Directed by me and developed with AI assistance.
+- **AI assistance.** Directed by me and developed with Slight AI assistance.
 
 ## 9. Commit records
 
