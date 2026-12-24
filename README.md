@@ -144,7 +144,7 @@ A GitHub Actions workflow is set up to run the same checks on Python 3.11 and 3.
 
 ## AI assistance
 
-This project was developed with substantial assistance from Anthropic's Claude, through Claude Code. Claude drafted the specification and documents, and wrote the code and tests. The owner set the scope and requirements, approved the design decisions and reviewed the milestone handoffs.
+Directed by me and developed with AI assistance.
 
 ## Licence
 

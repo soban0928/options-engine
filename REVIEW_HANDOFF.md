@@ -8,18 +8,19 @@
 
 | Commit | Contents |
 |---|---|
-| `efd2db6` | M0: specification |
-| `db88fda`, `f795aab` | M1: Black–Scholes and Greeks. M2: tree and Monte Carlo |
-| `7a1249c`, `b7713f4` | M1 and M2 handoff |
-| `41e8406`, `7aec812` | M3: implied volatility, market data, risk; and a warning fix |
-| `c220dad`, `7909dd3` | M4: validation report; and handoff |
-| `4e4ecb7` | M5: API and dashboard |
-| `cf1b50c`, `3f132c3` | M6: release preparation; and handoff |
-| `bd6cd2f` | **Fixes from the independent review** |
-| `6919178` | Handoff after the independent review: the first published commit |
-| The commit containing this file | Records publication and the first CI result |
+| `07c14a2` | M0: specification |
+| `8aeae62`, `521ef4a` | M1: Black–Scholes and Greeks. M2: tree and Monte Carlo |
+| `7023476`, `0b9b3e2` | M1 and M2 handoff |
+| `bed876a`, `81a5892` | M3: implied volatility, market data, risk; and a warning fix |
+| `ba3579e`, `e09c107` | M4: validation report; and handoff |
+| `e4e617b` | M5: API and dashboard |
+| `46c6ff8`, `099cb7f` | M6: release preparation; and handoff |
+| `2771c84` | **Fixes from the independent review** |
+| `11c0d12` | Handoff after the independent review: the first published commit |
+| `18517ff` | Records publication and the first CI result |
+| The commit containing this file | Simplifies the AI attribution |
 
-Every hash changed when the commit email was replaced (section 9). Files, dates and messages did not. Older versions of this file quote hashes that no longer exist.
+Every hash changed when the commit records were edited (section 9). Files, authors and dates did not. Older versions of this file quote hashes that no longer exist.
 
 ### Fixes from the independent review
 
@@ -66,7 +67,7 @@ Open http://127.0.0.1:8000. Other commands:
 | Risk scenarios and attribution | Done |
 | One-command validation report | Done |
 | FastAPI service and five-page dashboard | Done |
-| CI configuration for Python 3.11 and 3.12 | Done. The [first run](https://github.com/soban0928/options-engine/actions/runs/51182670591), on commit `6919178`, passed on both versions |
+| CI configuration for Python 3.11 and 3.12 | Done. The [first run](https://github.com/soban0928/options-engine/actions/runs/51182670591), on the commit that is now `11c0d12`, passed on both versions |
 
 ## 4. Tests
 
@@ -158,11 +159,11 @@ Every version of every file in the Git history was searched, along with commit m
 
 - **Licences.** The project is MIT. ECharts 6.1.0 (Apache 2.0) and the Inter and IBM Plex Mono fonts (OFL 1.1) are bundled unmodified with their licence texts. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Market data.** All quotes are synthetic, including those in screenshots.
-- **AI assistance** is acknowledged in the README and on the methodology page.
+- **AI assistance.** Directed by me and developed with AI assistance.
 
-## 9. Commit email
+## 9. Commit records
 
-Every commit now uses the owner's GitHub no-reply address, and this repository is set to use it for new commits. Each rewritten commit was compared with the original: files, dates, names and messages are identical.
+Every commit now uses the owner's GitHub no-reply address, and this repository is set to use it for new commits. Automated co-author trailers were later removed from the commit messages. Each time, every rewritten commit was compared with the original: files, dates, names and the rest of each message are identical.
 
 ## 10. Differences from the approved specification
 
